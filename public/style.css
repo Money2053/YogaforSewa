@@ -49,3 +49,5 @@ footer{background:var(--ink);color:#fff}footer a{color:#fff}footer b{font:700 26
 .pickm{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin:16px 4px 0}.pickm button{flex-direction:column;justify-content:flex-start;gap:6px;border:2px solid transparent;border-radius:16px;padding:6px 4px 8px;font-size:14px;line-height:1.2;background:var(--pale)}.pickm img{width:80px;height:80px;border-radius:12px}.pickm button[aria-pressed=true]{border-color:var(--pink)}
 @media(max-width:700px){.prac{grid-template-columns:minmax(0,1fr)}.leaf .prac .fig{margin-inline:-6px}}
 .no3d .ov,.no3d .row,.no3d .tip,.no3d .pickm,.no3d canvas{display:none}.no3d .still{position:static}
+.stu{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.3fr);gap:14px 28px;padding:20px 0;border-bottom:1px solid var(--line)}.stu p{margin:0}.stu h3{margin:0}.stu button{min-height:44px;padding:8px 16px}@media(max-width:800px){.stu{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:400px){.top nav{gap:10px;font-size:15px}}

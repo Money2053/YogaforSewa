@@ -1,23 +1,12 @@
 import { DurableObject } from 'cloudflare:workers';
 import chapters from '../src/chapters.json';
+import { people, whoIs, isOpen } from './people.js';
+export { PeopleStore } from './people.js';
 
-const MAX = 25 * 1024 * 1024, CHUNK = 1024 * 1024, HOURS = 12;
+const MAX = 25 * 1024 * 1024, CHUNK = 1024 * 1024;
 const HEAD = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
 const json = (x, status = 200, more = {}) => new Response(JSON.stringify(x), { status, headers: { ...HEAD, ...more } });
 const fail = (error, status = 400) => json({ error }, status);
-const enc = new TextEncoder();
-const ready = env => typeof env.ADMIN_KEY === 'string' && env.ADMIN_KEY.length >= 12;
-const sign = async (env, text) => {
-  const k = await crypto.subtle.importKey('raw', enc.encode(env.ADMIN_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(text)))].map(b => b.toString(16).padStart(2, '0')).join('');
-};
-const same = async (env, a, b) => await sign(env, 'compare:' + a) === await sign(env, 'compare:' + b);
-const isTeacher = async (req, env) => {
-  if (!ready(env)) return false;
-  const m = /(?:^|;\s*)teacher=(\d+)\.([0-9a-f]{64})(?:;|$)/.exec(req.headers.get('cookie') || '');
-  return !!m && +m[1] > Date.now() && same(env, m[2], await sign(env, 'session:' + m[1]));
-};
-const cookie = (v, age, url) => `teacher=${v}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=${age}${url.protocol === 'https:' ? '; Secure' : ''}`;
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
 const place = q => {
   const chapter = clean(q.chapter, 80), part = q.part === 'practical' ? 'practical' : 'theory';
@@ -47,15 +36,6 @@ export class ChapterStore extends DurableObject {
       CREATE TABLE IF NOT EXISTS chunks(id TEXT, n INTEGER, b BLOB, PRIMARY KEY(id, n));
       CREATE TABLE IF NOT EXISTS tries(who TEXT, at INTEGER);`);
   }
-  // counts the try first, so that many at once cannot slip through
-  attempt(who) {
-    const since = Date.now() - 15 * 60e3;
-    this.sql.exec('DELETE FROM tries WHERE at < ?', since);
-    const mine = this.sql.exec('SELECT count(*) n FROM tries WHERE who = ?', who).one().n, all = this.sql.exec('SELECT count(*) n FROM tries').one().n;
-    if (mine >= 8 || all >= 100) return false;
-    this.sql.exec('INSERT INTO tries VALUES(?, ?)', who, Date.now()); return true;
-  }
-  forgive(who) { this.sql.exec('DELETE FROM tries WHERE who = ?', who); }
   list() { return this.sql.exec('SELECT * FROM items ORDER BY at').toArray(); }
   add(x) {
     const id = crypto.randomUUID();
@@ -85,29 +65,31 @@ export class ChapterStore extends DurableObject {
   }
 }
 
+const LEVEL = /^\/learn\/(ypi|ywi)-/;
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), path = url.pathname, m = req.method;
-    if (!path.startsWith('/api/')) return env.ASSETS.fetch(req);
     try {
-      const store = env.STORE.get(env.STORE.idFromName('main'));
-      if (m === 'GET' && path === '/api/items') return json({ items: await store.list() });
-      if (m === 'GET' && /^\/api\/file\/[0-9a-f-]{36}$/.test(path)) return store.fetch(req);
-      if (m === 'GET' && path === '/api/me') return json({ teacher: await isTeacher(req, env), ready: ready(env) });
-      if (m !== 'POST' && m !== 'DELETE') return fail('Not found', 404);
-      if (req.headers.get('origin') !== url.origin) return fail('Not allowed', 403);
-      if (path === '/api/login' && m === 'POST') {
-        if (!ready(env)) return fail('The teacher’s key has not been set in Cloudflare yet.', 503);
-        const who = req.headers.get('cf-connecting-ip') || 'local';
-        if (!await store.attempt(who)) return fail('Too many attempts. Wait 15 minutes.', 429);
-        if (!await same(env, String((await req.json()).key ?? ''), env.ADMIN_KEY)) return fail('That key is not right.', 401);
-        await store.forgive(who);
-        const exp = Date.now() + HOURS * 3600e3;
-        return json({ ok: true }, 200, { 'set-cookie': cookie(`${exp}.${await sign(env, 'session:' + exp)}`, HOURS * 3600, url) });
+      if (!path.startsWith('/api/')) {
+        // every spelling of an address counts: %6Cearn, //learn, /x/../learn
+        let q = path; for (let i = 0; i < 4; i++) try { q = decodeURIComponent(q); } catch { break; } q = '/' + q.toLowerCase().split(/[\\/]+/).filter(x => x && x !== '.').join('/');
+        const bank = q.includes('questions.json'); if ((!bank && !q.includes('learn')) || await isOpen(env)) return env.ASSETS.fetch(req);
+        const u = await whoIs(req, env), may = l => u && (u.master || (u.status === 'approved' && u[l])), level = LEVEL.exec(q)?.[1], shut = r => { const x = new Response(r.body, r); x.headers.set('cache-control', 'private, no-store'); return x; };
+        if (bank) { if (!may('ypi') && !may('ywi')) return fail('These questions are for approved students.', 403); const all = await (await env.ASSETS.fetch(new Request(url.origin + '/questions.json'))).json(); return json(all.filter(c => may(c.k))); }
+        if (level ? may(level) : may('ypi') && may('ywi')) return shut(await env.ASSETS.fetch(req));
+        return new Response(null, { status: 302, headers: { location: '/account/#' + (u ? 'wait' : 'login'), 'cache-control': 'no-store' } });
       }
-      if (path === '/api/logout') return json({ ok: true }, 200, { 'set-cookie': cookie('', 0, url) });
-      if (!await isTeacher(req, env)) return fail('Please sign in again.', 401);
+      if (m !== 'GET' && req.headers.get('origin') !== url.origin) return fail('Not allowed', 403);
+      const own = await people(req, env, path, m); if (own) return own;
+      const store = env.STORE.get(env.STORE.idFromName('main'));
+      if (m === 'GET') {
+        const file = /^\/api\/file\/([0-9a-f-]{36})$/.exec(path); if (path !== '/api/items' && !file) return fail('Not found', 404);
+        let items = await store.list(); if (!await isOpen(env)) { const u = await whoIs(req, env); items = items.filter(x => u && (u.master || (u.status === 'approved' && u[x.chapter.slice(0, 3)]))); if (file) { if (!items.some(x => x.id === file[1])) return fail('This file is for approved students.', 403); const r = await store.fetch(req), y = new Response(r.body, r); y.headers.set('cache-control', 'private, no-store'); return y; } }
+        return file ? store.fetch(req) : json({ items });
+      }
+      if (!(await whoIs(req, env))?.master) return fail('Please log in as the master of the course.', 401);
       if (m === 'DELETE' && path.startsWith('/api/items/')) { await store.drop(path.slice(11)); return json({ ok: true }); }
+      if (m !== 'POST') return fail('Not found', 404);
       if (path === '/api/file') {
         const p = place(Object.fromEntries(url.searchParams)); if (!p) return fail('Choose a chapter.');
         const size = +req.headers.get('content-length'); if (!size) return fail('Choose a file.'); if (size > MAX) return fail('The file is larger than 25 MB.', 413);
