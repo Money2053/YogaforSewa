@@ -42,3 +42,5 @@ form('ff',()=>{const f=$('fi').files[0];if(f.size>25*1048576)throw Error('The fi
 form('vf',()=>post('video',{...where(),title:$('vt').value,url:$('vu').value}));
 form('qf',()=>post('question',{...where(),question:$('q0').value,right:$('q1').value,w1:$('q2').value,w2:$('q3').value,w3:$('q4').value,why:$('q5').value}));
 $('ml2').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Delete for good?';return}b.disabled=true;try{await api('items/'+b.dataset.del,{method:'DELETE'});await fresh()}catch(x){b.disabled=false;b.textContent=x.message}}}
+
+const F=document.querySelector('.fig');if(F){const go=()=>Promise.all([import('/player.js'),fetch('/clips.json').then(r=>r.json())]).then(([m,c])=>m.play(F,c)).then(p=>{F.player=p}).catch(e=>{console.warn('3D',e.message);F.classList.add('no3d')});const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){o.disconnect();go()}},{rootMargin:'500px'});o.observe(F)}
