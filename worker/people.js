@@ -5,7 +5,7 @@ import { DurableObject } from 'cloudflare:workers';
 import chapters from '../src/chapters.json';
 import ASANAS from '../src/asanas.mjs';
 
-const MASTER = '2a9bb78167508e54c6b93742238533db4fa75d987aa57452870164a8249c9f6c';
+const MASTER = '7b27ff8359b6d57aac0c9d3bb9c21cfab3586c59302353c600911cbc7cee6a2c';
 const DAY = 86400e3, QUARTER = 900e3, DAYS = 30, ITER = 100000, enc = new TextEncoder(), IDS = new Set(chapters.map(c => c.id));
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''), sha = async s => hex(await crypto.subtle.digest('SHA-256', enc.encode(s)));
 const rand = (n = 32) => hex(crypto.getRandomValues(new Uint8Array(n)));
@@ -36,6 +36,8 @@ export class PeopleStore extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE NOT NULL, first TEXT, last TEXT, country TEXT, pw TEXT NOT NULL, master INTEGER DEFAULT 0, status TEXT DEFAULT 'waiting', ypi INTEGER DEFAULT 1, ywi INTEGER DEFAULT 1, code TEXT, code_until INTEGER, progress TEXT DEFAULT '{}', agreed INTEGER, created INTEGER, seen INTEGER);
       CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY, uid INTEGER, until INTEGER); CREATE TABLE IF NOT EXISTS hits(k TEXT, at INTEGER); CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);
       CREATE TABLE IF NOT EXISTS marks(id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER, title TEXT, p TEXT, note TEXT, at INTEGER);`);
+    // when the master address changes, an account with an earlier one becomes an ordinary student and is logged out
+    ctx.blockConcurrencyWhile(async () => { for (const u of this.all('SELECT id, email FROM users WHERE master = 1')) if (await sha(u.email) !== MASTER) { this.sql.exec("UPDATE users SET master = 0, status = 'approved' WHERE id = ?", u.id); this.sql.exec('DELETE FROM sessions WHERE uid = ?', u.id); } });
   }
   all(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   limited(k, max, ms) { this.sql.exec('DELETE FROM hits WHERE at < ?', Date.now() - DAY); if (this.all('SELECT count(*) n FROM hits WHERE k = ? AND at > ?', k, Date.now() - ms)[0].n >= max) return true; this.sql.exec('INSERT INTO hits VALUES(?, ?)', k, Date.now()); return false; }
@@ -55,7 +57,7 @@ export class PeopleStore extends DurableObject {
     if (!first || !last) return bad('Please enter your first and last name.'); if (!/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(email)) return bad('Please enter a valid email address.'); const p = pwProblem(b.password, email); if (p) return bad(p);
     if (b.agree !== true) return bad('Please confirm the three points below the form.'); if (this.limited('signup:' + ip, 10, 3600e3)) return bad('Too many new accounts from this connection. Try again in an hour.', 429);
     if (master) { if (!this.keyReady) return bad('The master account needs one step in Cloudflare first: add the secret ADMIN_KEY.', 503); if (!b.key) return { status: 401, body: { error: 'This address is the master of the course. Enter the master key, too.', key: true } }; if (this.limited('key', 10, QUARTER)) return bad('Too many attempts. Wait 15 minutes.', 429); if (!await same(String(b.key), this.env.ADMIN_KEY)) return { status: 401, body: { error: 'The master key is not right.', key: true } }; }
-    const pw = await hashPw(b.password); if (this.byMail(email)) return bad('There is already an account with this address. Please log in.', 409);
+    const pw = await hashPw(b.password); if (this.byMail(email)) return bad(master ? 'There is already an account with this address. Choose a new password with the master key instead of a code.' : 'There is already an account with this address. Please log in.', 409);
     this.sql.exec('INSERT INTO users(email, first, last, country, pw, master, status, agreed, created) VALUES(?,?,?,?,?,?,?,?,?)', email, first, last, clip(b.country, 60), pw, master ? 1 : 0, master ? 'approved' : 'waiting', Date.now(), Date.now()); const u = this.byMail(email); return good({ user: this.pub(u) }, await this.session(u));
   }
   async login(b, ip) {
@@ -66,8 +68,8 @@ export class PeopleStore extends DurableObject {
   /** A new password: students with a code from the master, the master with the master key. */
   async reset(b, ip) {
     const email = mailOf(b.email); if (this.limited('reset:' + ip, 10, QUARTER) || this.limited('reset:' + email, 6, QUARTER)) return bad('Too many attempts. Wait 15 minutes.', 429); const p = pwProblem(b.password, email); if (p) return bad(p);
-    const u = this.byMail(email); let ok = false; if (u?.master) ok = this.keyReady && await same(String(b.code ?? ''), this.env.ADMIN_KEY); else if (u?.code && u.code_until > Date.now()) ok = await same(await sha(plain(b.code)), u.code); if (!ok) return bad('The address or code is not right, or the code is too old.', 401); if (!u.master && u.status === 'blocked') return bad('This account has been closed by the course.', 403);
-    const pw = await hashPw(b.password); this.sql.exec('UPDATE users SET pw = ?, code = NULL WHERE id = ?', pw, u.id); this.sql.exec('DELETE FROM sessions WHERE uid = ?', u.id); return good({ user: this.pub(u) }, await this.session(u));
+    const u = this.byMail(email), master = await sha(email) === MASTER; let ok = false; if (u && master) ok = this.keyReady && await same(String(b.code ?? ''), this.env.ADMIN_KEY); else if (u?.code && u.code_until > Date.now()) ok = await same(await sha(plain(b.code)), u.code); if (!ok) return bad('The address or code is not right, or the code is too old.', 401); if (!master && u.status === 'blocked') return bad('This account has been closed by the course.', 403);
+    const pw = await hashPw(b.password); if (master) this.sql.exec("UPDATE users SET master = 1, status = 'approved' WHERE id = ?", u.id); this.sql.exec('UPDATE users SET pw = ?, code = NULL WHERE id = ?', pw, u.id); this.sql.exec('DELETE FROM sessions WHERE uid = ?', u.id); return good({ user: this.pub(this.byId(u.id)) }, await this.session(u));
   }
   merge(old, b) {
     const done = { ...(old.done || {}) }, res = new Map((old.res || []).map(x => [x.at + x.n, x])); if (b.done && typeof b.done === 'object') for (const [k, v] of Object.entries(b.done)) if (IDS.has(k) && Number.isFinite(+v)) done[k] = Math.max(done[k] || 0, Math.max(0, Math.min(100, Math.round(+v))));

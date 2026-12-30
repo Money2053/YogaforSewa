@@ -1,7 +1,7 @@
 # Practice studio, voice, breath, master tools. Needs: npx wrangler dev --port 8799 with a fresh .wrangler, ADMIN_KEY and LOCAL=1 in .dev.vars.
 import json,sys
 from playwright.sync_api import sync_playwright as P
-B='http://localhost:8799';M='pm.yogeducation@sewaeurope.org';K='test-key-123456';n=[0,0];er=[]
+B='http://localhost:8799';M=__import__('os').environ['MASTER_MAIL'];K='test-key-123456';n=[0,0];er=[]
 def ok(t,c,x=''):
   n[0 if c else 1]+=1
   if not c:print('FAIL',t,str(x)[:300])

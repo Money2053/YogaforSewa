@@ -1,6 +1,6 @@
 import json,http.client
 from playwright.sync_api import sync_playwright as P
-B='http://localhost:8799';M='pm.yogeducation@sewaeurope.org';K='test-key-123456';n=[0,0]
+B='http://localhost:8799';M=__import__('os').environ['MASTER_MAIL'];K='test-key-123456';n=[0,0]
 def ok(t,c,x=''):
   n[0 if c else 1]+=1
   if not c:print('FAIL',t,x)
