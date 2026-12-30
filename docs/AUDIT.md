@@ -31,6 +31,7 @@ All work is on the branch `development`. `main` (the live site) is untouched. A 
 `test/accounts.py` and `test/studio.py`. Start each with a deleted `.wrangler` folder and `npx wrangler dev --port 8799`; `.dev.vars` needs `ADMIN_KEY=test-key-123456` and `LOCAL=1`.
 
 ## Not finished, or not proven
+- Cloudflare's builds of test branches fail (also for the unchanged backup branch), so there is no preview address. The last build of `main` succeeded. The reason is only visible in the Cloudflare dashboard.
 - No qualified yoga practitioner has reviewed the postures yet.
 - The current YCB syllabus was not available, so no claim is made that the course meets it.
 - All seven figures come from the same open body library (MakeHuman, CC0). The two drawn figures are changed bodies with drawn faces and new hair, not studio-made characters. Hair and clothes do not move by themselves.
