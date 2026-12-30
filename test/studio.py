@@ -66,11 +66,11 @@ with P() as p:
   # master
   A,a=page(1280);a.goto(B+'/account/');a.wait_for_selector('#aout:not([hidden])')
   for i,v in zip(('s1','s4','s5','s8','s9','s3','sx','sy','sz'),('H M',M,'master-pass-99',*('+46 70 123 45 67','Nurse','Sweden','Two years','Calm','Help'))):a.fill('#'+i,v)
-  for i in('g1','g2','g3'):a.check('#'+i)
+  for i in('g2','g3'):a.check('#'+i)
   a.click('#su button');a.wait_for_selector('#mkey:not([hidden])');a.fill('#s6',K);a.click('#su button');a.wait_for_selector('#ain:not([hidden])')
   S,s=page(390,850);s.goto(B+'/account/');s.wait_for_selector('#aout:not([hidden])')
   for i,v in zip(('s1','s4','s5','s8','s9','s3','sx','sy','sz'),('Asha Rao','asha@example.org','student-pass-1',*('+46 70 123 45 67','Nurse','Sweden','Two years','Calm','Help'))):s.fill('#'+i,v)
-  for i in('g1','g2','g3'):s.check('#'+i)
+  for i in('g2','g3'):s.check('#'+i)
   s.click('#su button');s.wait_for_selector('#ain:not([hidden])')
   def post(x,u,d): r=x.request.post(B+u,data=d,headers={'origin':B});return r.status
   for who,x in(('student',S),('guest',b.new_context())):

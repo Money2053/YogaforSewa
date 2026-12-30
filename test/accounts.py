@@ -19,7 +19,7 @@ with P() as p:
   def sign(g,f,l,e,pw,key=None):
     g.goto(B+'/account/');g.wait_for_selector('#aout:not([hidden])')
     for i,v in zip(('s1','s4','s5','s8','s9','s3','sx','sy','sz'),(f+' '+l,e,pw,'+46 70 123 45 67','Nurse','Sweden','Two years of haṭha','To be calm','To help others')):g.fill('#'+i,v)
-    for i in('g1','g2','g3'):g.check('#'+i)
+    for i in('g2','g3'):g.check('#'+i)
     g.click('#su button');
     if key:g.wait_for_selector('#mkey:not([hidden])');g.fill('#s6',key);g.click('#su button')
     g.wait_for_selector('#ain:not([hidden])',timeout=9000)
