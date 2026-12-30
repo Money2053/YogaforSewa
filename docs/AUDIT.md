@@ -36,6 +36,11 @@ Built on 30 December 2026 from the two syllabus files of the Yoga Certification 
 - New postures: `tools/figure/syll.py` and `syll_list.py`.
 - To be checked by a teacher: the forms of sūkṣma vyāyāma (books number them differently), and all new postures. The figure cannot show the tongue, the lips, the pelvic floor or the speed of kapālabhāti. Neti and vamana dhauti are given as knowledge, without instructions for doing vamana dhauti.
 
+## Home page and theory chapters (30 December 2026)
+- Home in the menu. New home page with the same texts; only the short text on "Practical" was changed, because the practical is now a separate part.
+- Pictures `home-wide`, `home-tall` and `home-lotus` are our own: made with Blender from `tools/figure/lake.py` (figure exported by `lake_figure.py`). No outside photographs, so no licence is needed.
+- The 75 theory chapters have theory, exam and material. Their tasks (`pr` in the chapter files) are no longer shown but are kept in the source. The 11 teaching chapters belong to the practical part and keep their practical.
+
 ## Tests
 `test/course.py`, `test/accounts.py` and `test/studio.py`. Start each with a deleted `.wrangler` folder and `npx wrangler dev --port 8799`; `.dev.vars` needs `ADMIN_KEY=test-key-123456` and `LOCAL=1`.
 
