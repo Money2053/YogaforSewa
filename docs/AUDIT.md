@@ -28,7 +28,13 @@ All work is on the branch `development`. `main` (the live site) is untouched. A 
 | Design | `src/style.css`, `src/build.mjs` |
 
 ## Course structure
-Each course has units. Each unit has its own page with theory, practical and exam (20 questions, 25 minutes, 70 percent). Each chapter shows theory, practical, exam (10 questions, 80 percent) and material separately. YPI: 4 units, 21 chapters. YWI: 5 units, 16 chapters. The longer theory and further questions are in `src/more.mjs`. The arrangement is our own until the current YCB syllabus is available.
+Built on 30 December 2026 from the two syllabus files of the Yoga Certification Board given by the owner (YPI Level 1, file from 2020; YWI Level 2, file from 2021).
+- `src/ycb.mjs`: order of the syllabus, place of the earlier chapters, practical syllabus. `src/ycb-ypi.mjs`, `src/ycb-ywi-1.mjs` to `-3.mjs`: topics that were missing. `src/courses.mjs` joins them with the earlier chapters.
+- YPI: 30 theory topics (3 units of 10), 6 chapters on teaching. YWI: 45 theory topics (3 units of 15), 5 chapters on teaching. 664 questions.
+- Practical: every named practice has a page with the 3D figure (YPI 70, YWI 74 with those they share).
+- Marks as in the syllabus: theory 60 (20 for each unit), demonstration 80, teaching 40, application 10, field experience 10. Exam times, pass marks and the tasks for application and field experience are our own, because the syllabus does not give them.
+- New postures: `tools/figure/syll.py` and `syll_list.py`.
+- To be checked by a teacher: the forms of sūkṣma vyāyāma (books number them differently), and all new postures. The figure cannot show the tongue, the lips, the pelvic floor or the speed of kapālabhāti. Neti and vamana dhauti are given as knowledge, without instructions for doing vamana dhauti.
 
 ## Tests
 `test/course.py`, `test/accounts.py` and `test/studio.py`. Start each with a deleted `.wrangler` folder and `npx wrangler dev --port 8799`; `.dev.vars` needs `ADMIN_KEY=test-key-123456` and `LOCAL=1`.
@@ -36,7 +42,7 @@ Each course has units. Each unit has its own page with theory, practical and exa
 ## Not finished, or not proven
 - Cloudflare's builds of test branches fail (also for the unchanged backup branch), so there is no preview address. The last build of `main` succeeded. The reason is only visible in the Cloudflare dashboard.
 - No qualified yoga practitioner has reviewed the postures yet.
-- The current YCB syllabus was not available, so no claim is made that the course meets it.
+- The syllabus files are from 2020 and 2021. The Board may have changed them since.
 - All seven figures come from the same open body library (MakeHuman, CC0). The two drawn figures are changed bodies with drawn faces and new hair, not studio-made characters. Hair and clothes do not move by themselves.
 - A 3D comparison with a mistake exists for 5 postures (stand, triangle, warrior2, dog, seatfold). The other practices describe mistakes in words.
 - The master cannot add a new chapter, upload a 3D figure or make a new posture on the site. This needs a change in the code.

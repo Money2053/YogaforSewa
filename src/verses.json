@@ -109,28 +109,6 @@
   ],
   "tr": "In this world there is a twofold path, as I before said, O sinless one: that of yoga by knowledge, of the Sâñkhyas; and that of yoga by action, of the Yogis."
  },
- "hp2.21": {
-  "dev": [
-   "मेदश्लेष्माधिकः पूर्वं षट्कर्माणि समाचरेत्",
-   "अन्यस्तु नाचरेत्तानि दोषाणां समभावतः"
-  ],
-  "iast": [
-   "medaśleṣmādhikaḥ pūrvaṃ ṣaṭkarmāṇi samācaret",
-   "anyas tu nācaret tāni doṣāṇāṃ samabhāvataḥ"
-  ],
-  "tr": "If there be excess of fat or phlegm in the body, the six kinds of kriyâs (duties) should be performed first. But others, not suffering from the excess of these, should not perform them."
- },
- "hp2.22": {
-  "dev": [
-   "धौतिर्बस्तिस्तथा नेतिस्त्राटकं नौलिकं तथा",
-   "कपालभातिश्चैतानि षट्कर्माणि प्रचक्षते"
-  ],
-  "iast": [
-   "dhautir bastis tathā netis trāṭakaṃ naulikaṃ tathā",
-   "kapālabhātiś caitāni ṣaṭkarmāṇi pracakṣate"
-  ],
-  "tr": ""
- },
  "ys2.46": {
   "dev": [
    "स्थिरसुखमासनम्"
@@ -160,6 +138,59 @@
   ],
   "tr": "Being the first accessory of Haṭha Yoga, âsana is described first. It should be practised for gaining steady posture, health and lightness of body."
  },
+ "hp2.21": {
+  "dev": [
+   "मेदश्लेष्माधिकः पूर्वं षट्कर्माणि समाचरेत्",
+   "अन्यस्तु नाचरेत्तानि दोषाणां समभावतः"
+  ],
+  "iast": [
+   "medaśleṣmādhikaḥ pūrvaṃ ṣaṭkarmāṇi samācaret",
+   "anyas tu nācaret tāni doṣāṇāṃ samabhāvataḥ"
+  ],
+  "tr": "If there be excess of fat or phlegm in the body, the six kinds of kriyâs (duties) should be performed first. But others, not suffering from the excess of these, should not perform them."
+ },
+ "hp2.22": {
+  "dev": [
+   "धौतिर्बस्तिस्तथा नेतिस्त्राटकं नौलिकं तथा",
+   "कपालभातिश्चैतानि षट्कर्माणि प्रचक्षते"
+  ],
+  "iast": [
+   "dhautir bastis tathā netis trāṭakaṃ naulikaṃ tathā",
+   "kapālabhātiś caitāni ṣaṭkarmāṇi pracakṣate"
+  ],
+  "tr": ""
+ },
+ "hp2.2": {
+  "dev": [
+   "चले वाते चलं चित्तं निश्चले निश्चलं भवेत्",
+   "योगी स्थाणुत्वमाप्नोति ततो वायुं निरोधयेत्"
+  ],
+  "iast": [
+   "cale vāte calaṃ cittaṃ niścale niścalaṃ bhavet",
+   "yogī sthāṇutvam āpnoti tato vāyuṃ nirodhayet"
+  ],
+  "tr": "Respiration being disturbed, the mind becomes disturbed. By restraining respiration, the Yogî gets steadiness of mind"
+ },
+ "hp2.15": {
+  "dev": [
+   "यथा सिंहो गजो व्याघ्रो भवेद्वश्यः शनैः शनैः",
+   "तथैव सेवितो वायुरन्यथा हन्ति साधकम्"
+  ],
+  "iast": [
+   "yathā siṃho gajo vyāghro bhaved vaśyaḥ śanaiḥ śanaiḥ",
+   "tathaiva sevito vāyur anyathā hanti sādhakam"
+  ],
+  "tr": "Just as lions, elephants and tigers are controlled by and by, so the breath is controlled by slow degrees, otherwise (i.e., by being hasty or using too much force) it kills the practiser himself."
+ },
+ "ys2.50": {
+  "dev": [
+   "बाह्याभ्यन्तरस्तम्भवृत्तिर्देशकालसंख्याभिः परिदृष्टो दीर्घसूक्ष्मः"
+  ],
+  "iast": [
+   "bāhyābhyantarastambhavṛttir deśakālasaṃkhyābhiḥ paridṛṣṭo dīrghasūkṣmaḥ"
+  ],
+  "tr": "The life-current is either outward, or inward, or balanced; it is regulated according to place, time, number; it is prolonged and subtle."
+ },
  "ys1.1": {
   "dev": [
    "अथ योगानुशासनम्"
@@ -178,6 +209,15 @@
   ],
   "tr": "Heretofore the Seer has been enmeshed in the activities of the psychic nature."
  },
+ "ys1.5": {
+  "dev": [
+   "वृत्तयः पञ्चतय्यः क्लिष्टाक्लिष्टाः"
+  ],
+  "iast": [
+   "vṛttayaḥ pañcatayyaḥ kliṣṭākliṣṭāḥ"
+  ],
+  "tr": "The psychic activities are five; they are either subject or not subject to the five hindrances (Book II, 3)."
+ },
  "ys1.6": {
   "dev": [
    "प्रमाणविपर्ययविकल्पनिद्रास्मृतयः"
@@ -186,6 +226,51 @@
    "pramāṇaviparyayavikalpanidrāsmṛtayaḥ"
   ],
   "tr": "These activities are: Sound intellection, unsound intellection, predication, sleep, memory."
+ },
+ "ys1.7": {
+  "dev": [
+   "प्रत्यक्षानुमानागमाः प्रमाणानि"
+  ],
+  "iast": [
+   "pratyakṣānumānāgamāḥ pramāṇāni"
+  ],
+  "tr": "The elements of sound intellection are: direct observation, inductive reason, and trustworthy testimony."
+ },
+ "ys1.8": {
+  "dev": [
+   "विपर्ययो मिथ्याज्ञानमतद्रूपप्रतिष्ठम्"
+  ],
+  "iast": [
+   "viparyayo mithyājñānam atadrūpapratiṣṭham"
+  ],
+  "tr": "Unsound intellection is false understanding, not resting on a perception of the true nature of things."
+ },
+ "ys1.9": {
+  "dev": [
+   "शब्दज्ञानानुपाती वस्तुशून्यो विकल्पः"
+  ],
+  "iast": [
+   "śabdajñānānupātī vastuśūnyo vikalpaḥ"
+  ],
+  "tr": "Predication is carried on through words or thoughts not resting on an object perceived."
+ },
+ "ys1.10": {
+  "dev": [
+   "अभावप्रत्ययालम्बना वृत्तिर्निद्रा"
+  ],
+  "iast": [
+   "abhāvapratyayālambanā vṛttir nidrā"
+  ],
+  "tr": "Sleep is the psychic condition which rests on mind states, all material things being absent."
+ },
+ "ys1.11": {
+  "dev": [
+   "अनुभूतविषयासंप्रमोषः स्मृतिः"
+  ],
+  "iast": [
+   "anubhūtaviṣayāsaṃpramoṣaḥ smṛtiḥ"
+  ],
+  "tr": "Memory is holding to mind-images of things perceived, without modifying them."
  },
  "ys1.12": {
   "dev": [
@@ -196,58 +281,27 @@
   ],
   "tr": "The control of these psychic activities comes through the right use of the will, and through ceasing from self-indulgence."
  },
- "ys1.14": {
+ "bg2.49": {
   "dev": [
-   "स तु दीर्घकालनैरन्तर्यसत्कारासेवितो दृढभूमिः"
+   "दूरेण ह्यवरं कर्म बुद्धियोगाद्धनञ्जय",
+   "बुद्धौ शरणमन्विच्छ कृपणाः फलहेतवः"
   ],
   "iast": [
-   "sa tu dīrghakālanairantaryasatkārāsevito dṛḍhabhūmiḥ"
+   "dūreṇa hyavaraṃ karma buddhiyogāddhanañjaya",
+   "buddhau śaraṇamanviccha kṛpaṇāḥ phalahetavaḥ"
   ],
-  "tr": "This becomes a firm resting-place, when followed long, persistently, with earnestness."
+  "tr": "Far lower than the Yoga of Discrimination is action, O Dhananjaya. Take thou refuge in the Pure Reason; pitiable are they who work for fruit."
  },
- "bg2.56": {
+ "bg2.70": {
   "dev": [
-   "दुःखेष्वनुद्विग्नमनाः सुखेषु विगतस्पृहः",
-   "वीतरागभयक्रोधः स्थितधीर्मुनिरुच्यते"
+   "आपूर्यमाणमचलप्रतिष्ठं समुद्रमापः प्रविशन्ति यद्वत्",
+   "तद्वत्कामा यं प्रविशन्ति सर्वे स शान्तिमाप्नोति न कामकामी"
   ],
   "iast": [
-   "duḥkheṣvanudvignamanāḥ sukheṣu vigataspṛhaḥ",
-   "vītarāgabhayakrodhaḥ sthitadhīrmunirucyate"
+   "āpūryamāṇamacalapratiṣṭhaṃ samudramāpaḥ praviśanti yadvat",
+   "tadvatkāmā yaṃ praviśanti sarve sa śāntimāpnoti na kāmakāmī"
   ],
-  "tr": "He whose mind is free from anxiety amid pains, indifferent amid pleasures, loosed from passion, fear and anger, is called a sage of stable mind."
- },
- "bg2.58": {
-  "dev": [
-   "यदा संहरते चायं कूर्मोऽङ्गानीव सर्वशः",
-   "इन्द्रियाणीन्द्रियार्थेभ्यस्तस्य प्रज्ञा प्रतिष्ठिता"
-  ],
-  "iast": [
-   "yadā saṃharate cāyaṃ kūrmo’ṅgānīva sarvaśaḥ",
-   "indriyāṇīndriyārthebhyastasya prajñā pratiṣṭhitā"
-  ],
-  "tr": "When, again, as a tortoise draws in on all sides its limbs, he withdraws his senses from the objects of sense, then is his understanding well poised."
- },
- "bg6.5": {
-  "dev": [
-   "उद्धरेदात्मनाऽऽत्मानं नात्मानमवसादयेत्",
-   "आत्मैव ह्यात्मनो बन्धुरात्मैव रिपुरात्मनः"
-  ],
-  "iast": [
-   "uddharedātmanā’’tmānaṃ nātmānamavasādayet",
-   "ātmaiva hyātmano bandhurātmaiva ripurātmanaḥ"
-  ],
-  "tr": "Let him raise the self by the Self and not let the self become depressed; for verily is the Self the friend of the self, and also the Self the self's enemy;"
- },
- "hp2.2": {
-  "dev": [
-   "चले वाते चलं चित्तं निश्चले निश्चलं भवेत्",
-   "योगी स्थाणुत्वमाप्नोति ततो वायुं निरोधयेत्"
-  ],
-  "iast": [
-   "cale vāte calaṃ cittaṃ niścale niścalaṃ bhavet",
-   "yogī sthāṇutvam āpnoti tato vāyuṃ nirodhayet"
-  ],
-  "tr": "Respiration being disturbed, the mind becomes disturbed. By restraining respiration, the Yogî gets steadiness of mind"
+  "tr": "He attaineth Peace, into whom all desires flow as rivers flow into the ocean, which is filled with water, but remaineth unmoved—not he who desireth desires."
  },
  "hp1.60": {
   "dev": [
@@ -292,6 +346,33 @@
    "rasyāḥ snigdhāḥ sthirā hṛdyā āhārāḥ sāttvikapriyāḥ"
   ],
   "tr": "The foods that augment vitality, energy, vigour, health, joy and cheerfulness, delicious, bland, substantial and agreeable, are dear to the pure."
+ },
+ "ys1.30": {
+  "dev": [
+   "व्याधिस्त्यानसंशयप्रमादालस्याविरतिभ्रान्तिदर्शनालब्धभूमिकत्वानवस्थितत्वानि चित्तविक्षेपास्तेऽन्तरायाः"
+  ],
+  "iast": [
+   "vyādhistyānasaṃśayapramādālasyāviratibhrāntidarśanālabdhabhūmikatvānavasthitatvāni cittavikṣepās te ’ntarāyāḥ"
+  ],
+  "tr": "The barriers to interior consciousness, which drive the psychic nature this way and that, are these: sickness, inertia, doubt, lightmindedness, laziness, intemperance, false notions, inability to reach a stage of meditation, or to hold it when reached."
+ },
+ "ys1.31": {
+  "dev": [
+   "दुःखदौर्मनस्याङ्गमेजयत्वश्वासप्रश्वासा विक्षेपसहभुवः"
+  ],
+  "iast": [
+   "duḥkhadaurmanasyāṅgamejayatvaśvāsapraśvāsā vikṣepasahabhuvaḥ"
+  ],
+  "tr": "Grieving, despondency, bodily restlessness, the drawing in and sending forth of the life-breath also contribute to drive the psychic nature to and fro."
+ },
+ "ys1.33": {
+  "dev": [
+   "मैत्रीकरुणामुदितोपेक्षाणां सुखदुःखपुण्यापुण्यविषयाणां भावनातश्चित्तप्रसादनम्"
+  ],
+  "iast": [
+   "maitrīkaruṇāmuditopekṣāṇāṃ sukhaduḥkhapuṇyāpuṇyaviṣayāṇāṃ bhāvanātaś cittaprasādanam"
+  ],
+  "tr": "By sympathy with the happy, compassion for the sorrowful, delight in the holy, disregard of the unholy, the psychic nature moves to gracious peace."
  },
  "ys2.29": {
   "dev": [
@@ -374,14 +455,14 @@
   ],
   "tr": "This threefold power, of Attention, Meditation, Contemplation, is more interior than the means of growth previously described."
  },
- "ys1.33": {
+ "ys2.47": {
   "dev": [
-   "मैत्रीकरुणामुदितोपेक्षाणां सुखदुःखपुण्यापुण्यविषयाणां भावनातश्चित्तप्रसादनम्"
+   "प्रयत्नशैथिल्यानन्तसमापत्तिभ्याम्"
   ],
   "iast": [
-   "maitrīkaruṇāmuditopekṣāṇāṃ sukhaduḥkhapuṇyāpuṇyaviṣayāṇāṃ bhāvanātaś cittaprasādanam"
+   "prayatnaśaithilyānantasamāpattibhyām"
   ],
-  "tr": "By sympathy with the happy, compassion for the sorrowful, delight in the holy, disregard of the unholy, the psychic nature moves to gracious peace."
+  "tr": "Right poise is to be gained by steady and temperate effort, and by setting the heart upon the everlasting."
  },
  "ys2.33": {
   "dev": [
@@ -392,34 +473,16 @@
   ],
   "tr": "When transgressions hinder, the weight of the imagination should be thrown' on the opposite side."
  },
- "ys2.47": {
+ "bg3.21": {
   "dev": [
-   "प्रयत्नशैथिल्यानन्तसमापत्तिभ्याम्"
+   "यद्यदाचरति श्रेष्ठस्तत्तदेवेतरो जनः",
+   "स यत्प्रमाणं कुरुते लोकस्तदनुवर्तते"
   ],
   "iast": [
-   "prayatnaśaithilyānantasamāpattibhyām"
+   "yadyadācarati śreṣṭhastattadevetaro janaḥ",
+   "sa yatpramāṇaṃ kurute lokastadanuvartate"
   ],
-  "tr": "Right poise is to be gained by steady and temperate effort, and by setting the heart upon the everlasting."
- },
- "hp2.15": {
-  "dev": [
-   "यथा सिंहो गजो व्याघ्रो भवेद्वश्यः शनैः शनैः",
-   "तथैव सेवितो वायुरन्यथा हन्ति साधकम्"
-  ],
-  "iast": [
-   "yathā siṃho gajo vyāghro bhaved vaśyaḥ śanaiḥ śanaiḥ",
-   "tathaiva sevito vāyur anyathā hanti sādhakam"
-  ],
-  "tr": "Just as lions, elephants and tigers are controlled by and by, so the breath is controlled by slow degrees, otherwise (i.e., by being hasty or using too much force) it kills the practiser himself."
- },
- "ys2.50": {
-  "dev": [
-   "बाह्याभ्यन्तरस्तम्भवृत्तिर्देशकालसंख्याभिः परिदृष्टो दीर्घसूक्ष्मः"
-  ],
-  "iast": [
-   "bāhyābhyantarastambhavṛttir deśakālasaṃkhyābhiḥ paridṛṣṭo dīrghasūkṣmaḥ"
-  ],
-  "tr": "The life-current is either outward, or inward, or balanced; it is regulated according to place, time, number; it is prolonged and subtle."
+  "tr": "Whatsoever a great man doeth, that other men also do; the standard he setteth up, by that the people go."
  },
  "ys1.24": {
   "dev": [
@@ -448,23 +511,67 @@
   ],
   "tr": "A discerning which is carried on without wavering is the means of liberation."
  },
- "ys1.30": {
+ "bg2.14": {
   "dev": [
-   "व्याधिस्त्यानसंशयप्रमादालस्याविरतिभ्रान्तिदर्शनालब्धभूमिकत्वानवस्थितत्वानि चित्तविक्षेपास्तेऽन्तरायाः"
+   "मात्रास्पर्शास्तु कौन्तेय शीतोष्णसुखदुःखदाः",
+   "आगमापायिनोऽनित्यास्तांस्तितिक्षस्व भारत"
   ],
   "iast": [
-   "vyādhistyānasaṃśayapramādālasyāviratibhrāntidarśanālabdhabhūmikatvānavasthitatvāni cittavikṣepās te ’ntarāyāḥ"
+   "mātrāsparśāstu kaunteya śītoṣṇasukhaduḥkhadāḥ",
+   "āgamāpāyino’nityāstāṃstitikṣasva bhārata"
   ],
-  "tr": "The barriers to interior consciousness, which drive the psychic nature this way and that, are these: sickness, inertia, doubt, lightmindedness, laziness, intemperance, false notions, inability to reach a stage of meditation, or to hold it when reached."
+  "tr": "The contacts of matter, O son of Kuntî, giving cold and heat, pleasure and pain, they come and go, impermanent; endure them bravely, O Bhârata."
  },
- "ys1.31": {
+ "ys2.48": {
   "dev": [
-   "दुःखदौर्मनस्याङ्गमेजयत्वश्वासप्रश्वासा विक्षेपसहभुवः"
+   "ततो द्वन्द्वानभिघातः"
   ],
   "iast": [
-   "duḥkhadaurmanasyāṅgamejayatvaśvāsapraśvāsā vikṣepasahabhuvaḥ"
+   "tato dvandvānabhighātaḥ"
   ],
-  "tr": "Grieving, despondency, bodily restlessness, the drawing in and sending forth of the life-breath also contribute to drive the psychic nature to and fro."
+  "tr": "The fruit of right poise is the strength to resist the shocks of infatuation or sorrow."
+ },
+ "hp3.55": {
+  "dev": [
+   "बद्धो येन सुषुम्णायां प्राणस्तूड्डीयते यतः",
+   "तस्मादुड्डीयनाख्योऽयं योगिभिः समुदाहृतः"
+  ],
+  "iast": [
+   "baddho yena suṣumṇāyāṃ prāṇas tūḍḍīyate yataḥ",
+   "tasmād uḍḍīyanākhyo’yaṃ yogibhiḥ samudāhṛtaḥ"
+  ],
+  "tr": "Uḍḍiyâna is so called by the Yogîs, because by its practice the Prâṇa (Vâyu,) flies (flows) in the Suṣumnâ."
+ },
+ "hp3.70": {
+  "dev": [
+   "कण्ठमाकुञ्च्य हृदये स्थापयेच्चिबुकं दृढम्",
+   "बन्धो जालन्धराख्योऽयं जरामृत्युविनाशकः"
+  ],
+  "iast": [
+   "kaṇṭham ākuñcya hṛdaye sthāpayec cibukaṃ dṛḍham",
+   "bandho jālandharākhyo’yaṃ jarāmṛtyuvināśakaḥ"
+  ],
+  "tr": "Contract the throat and press the chin firmly against the chest. This is called Jâlandhara Bandha, which destroys old age and death."
+ },
+ "bg6.5": {
+  "dev": [
+   "उद्धरेदात्मनाऽऽत्मानं नात्मानमवसादयेत्",
+   "आत्मैव ह्यात्मनो बन्धुरात्मैव रिपुरात्मनः"
+  ],
+  "iast": [
+   "uddharedātmanā’’tmānaṃ nātmānamavasādayet",
+   "ātmaiva hyātmano bandhurātmaiva ripurātmanaḥ"
+  ],
+  "tr": "Let him raise the self by the Self and not let the self become depressed; for verily is the Self the friend of the self, and also the Self the self's enemy;"
+ },
+ "ys2.51": {
+  "dev": [
+   "बाह्याभ्यन्तरविषयाक्षेपी चतुर्थः"
+  ],
+  "iast": [
+   "bāhyābhyantaraviṣayākṣepī caturthaḥ"
+  ],
+  "tr": "The fourth degree transcends external and internal objects."
  },
  "ys1.32": {
   "dev": [
@@ -513,17 +620,6 @@
   ],
   "tr": "Kumbhakas are of eight kinds, viz., Sûrya Bhedan, Ujjâyî, Sîtkarî, Sîtalî, Bhastrikâ, Bhrâmarî, Mûrchhâ, and Plâvinî."
  },
- "bg2.14": {
-  "dev": [
-   "मात्रास्पर्शास्तु कौन्तेय शीतोष्णसुखदुःखदाः",
-   "आगमापायिनोऽनित्यास्तांस्तितिक्षस्व भारत"
-  ],
-  "iast": [
-   "mātrāsparśāstu kaunteya śītoṣṇasukhaduḥkhadāḥ",
-   "āgamāpāyino’nityāstāṃstitikṣasva bhārata"
-  ],
-  "tr": "The contacts of matter, O son of Kuntî, giving cold and heat, pleasure and pain, they come and go, impermanent; endure them bravely, O Bhârata."
- },
  "bg2.62": {
   "dev": [
    "ध्यायतो विषयान्पुंसः सङ्गस्तेषूपजायते",
@@ -556,38 +652,5 @@
    "abhyāsāt siddhim āpnoti sarvayogeṣv atandritaḥ"
   ],
   "tr": "Whether young, old or too old, sick or lean, one who discards laziness, gets success if he practises Yoga."
- },
- "hp3.55": {
-  "dev": [
-   "बद्धो येन सुषुम्णायां प्राणस्तूड्डीयते यतः",
-   "तस्मादुड्डीयनाख्योऽयं योगिभिः समुदाहृतः"
-  ],
-  "iast": [
-   "baddho yena suṣumṇāyāṃ prāṇas tūḍḍīyate yataḥ",
-   "tasmād uḍḍīyanākhyo’yaṃ yogibhiḥ samudāhṛtaḥ"
-  ],
-  "tr": "Uḍḍiyâna is so called by the Yogîs, because by its practice the Prâṇa (Vâyu,) flies (flows) in the Suṣumnâ."
- },
- "hp3.70": {
-  "dev": [
-   "कण्ठमाकुञ्च्य हृदये स्थापयेच्चिबुकं दृढम्",
-   "बन्धो जालन्धराख्योऽयं जरामृत्युविनाशकः"
-  ],
-  "iast": [
-   "kaṇṭham ākuñcya hṛdaye sthāpayec cibukaṃ dṛḍham",
-   "bandho jālandharākhyo’yaṃ jarāmṛtyuvināśakaḥ"
-  ],
-  "tr": "Contract the throat and press the chin firmly against the chest. This is called Jâlandhara Bandha, which destroys old age and death."
- },
- "bg3.21": {
-  "dev": [
-   "यद्यदाचरति श्रेष्ठस्तत्तदेवेतरो जनः",
-   "स यत्प्रमाणं कुरुते लोकस्तदनुवर्तते"
-  ],
-  "iast": [
-   "yadyadācarati śreṣṭhastattadevetaro janaḥ",
-   "sa yatpramāṇaṃ kurute lokastadanuvartate"
-  ],
-  "tr": "Whatsoever a great man doeth, that other men also do; the standard he setteth up, by that the people go."
  }
 }

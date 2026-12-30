@@ -2,8 +2,8 @@
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const li = (l) => l.map((x) => `<li>${esc(x)}</li>`).join('');
 /** The step that is the final position: the one that is held longest. */
-export const peak = (a) => a.steps.reduce((b, s, i) => i && s[3] > (b ? a.steps[b][3] : 0) ? i : b, 0) || 1;
-export const phase = (a, i) => { const p = peak(a), n = a.steps.length; return a.sun ? `Position ${i + 1} of ${n}` : i === 0 ? 'Starting position' : i === p ? 'Final position' : i === n - 1 ? 'Return and rest' : i < p ? (i === 1 ? 'Preparation' : 'Moving in') : a.g === 'pranayama' ? 'Breathing' : 'Coming out'; };
+export const peak = (a) => a.g === 'suksma' ? 1 : a.steps.reduce((b, s, i) => i && s[3] > (b ? a.steps[b][3] : 0) ? i : b, 0) || 1;
+export const phase = (a, i) => { const p = peak(a), n = a.steps.length; return a.sun ? `Position ${i + 1} of ${n}` : i === 0 ? 'Starting position' : a.g === 'suksma' && i < n - 1 ? 'Movement' : i === p ? 'Final position' : i === n - 1 ? 'Return and rest' : i < p ? (i === 1 ? 'Preparation' : 'Moving in') : a.g === 'pranayama' ? 'Breathing' : 'Coming out'; };
 const breath = (s) => [{ in: 'Breathe in', out: 'Breathe out' }[s[2]], s[3] ? `stay ${s[3]} ${s[3] === 1 ? 'breath' : 'breaths'}` : ''].filter(Boolean).join(', ').replace(/^s/, 'S');
 export const steps = (a) => `<ol class="stp">${a.steps.map((s, i) => `<li data-step="${i}"><button type="button"><b>${phase(a, i)}</b><span>${esc(s[1])}</span><small>${breath(s)}</small></button></li>`).join('')}</ol>${a.side ? '<p class="sd">Then the other side.</p>' : ''}`;
 const TX = { asana: 'The names and forms of postures differ between texts and schools.' };
@@ -14,7 +14,7 @@ const EV = {
   mudra: ['We know of no good trials on this hand gesture alone. Its meaning comes from tradition.', []],
   bandha: ['We know of no good trials on this practice alone. Health claims about it are not proven.', []],
 };
-EV.support = EV.asana;
+EV.support = EV.suksma = EV.asana; EV.kriya = ['We know of no good trials that show a health benefit of this practice for healthy people. Rinsing the nose with salt water is used in medicine for some complaints. That is a matter for a doctor.', []];
 const INV = 'In one small study the pressure inside the eye rose in head-down positions, in people with and without glaucoma.';
 /** Hands, feet, alignment, mistakes, easier version, care and the three kinds of knowledge. */
 export function detail(a) {

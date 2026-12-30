@@ -347,6 +347,7 @@ for sd in('_l','_r'):
     g_=gap(p,sd);print('knee',sd,round(g_*1000,1))
     if abs(g_-.0005)<.001: break
     reach(p,sd,HD[p,h_]-[0,0,g_-.0005])
+exec(open('syll.py').read())
 for n in ('sukhasana','jalandhara','nadi-r','nadi-l','navasana','uddiyana','supine-breath','paschimottanasana','utthita-trikonasana','dhyana','body-front','tadasana','anjali','utthita-parsvakonasana'):
   print('hand to body %-22s'%n,[round(gap(P_(n),x,OTH)*1000,1) for x in('_l','_r')])
 bad=[x for x in PN if np.abs(HD[PN.index(x)]).max()>2.33];print('too far',bad)
@@ -355,7 +356,7 @@ for n in('tadasana','vrksasana','utthita-trikonasana','virabhadrasana-2','virabh
 def quat(M):
   K_=np.array([[M[0,0]-M[1,1]-M[2,2],0,0,0],[M[0,1]+M[1,0],M[1,1]-M[0,0]-M[2,2],0,0],[M[0,2]+M[2,0],M[1,2]+M[2,1],M[2,2]-M[0,0]-M[1,1],0],[M[2,1]-M[1,2],M[0,2]-M[2,0],M[1,0]-M[0,1],np.trace(M)]])/3;w,v=np.linalg.eigh(K_);x=v[:,3];return x[[3,0,1,2]]
 OUT=np.array([[np.r_[np.round(quat(G[p,b])*32000),np.round(HD[p,b]*14000)] for b in range(B)] for p in range(len(PN))]);assert np.abs(OUT).max()<32767;OUT=OUT.astype('<i2')
-sunq=OUT[len(use):len(use)+154];key=np.concatenate([OUT[:len(use)],OUT[-1:]]);pn=use+['jnana'];pp=[D['poses'][i]['p'] for i in ui]+[D['poses'][names.index('sukhasana')]['p']]
+sunq=OUT[len(use):len(use)+154];key=np.concatenate([OUT[:len(use)],OUT[len(use)+154:]]);pn=use+PN[len(use)+154:];pp=[D['poses'][i]['p'] for i in ui]+[D['poses'][names.index('sukhasana')]['p']]+[D['poses'][names.index(y)]['p'] if y else [] for _,y in SY]
 pp=json.loads(json.dumps(pp).replace('#B9876A','#CDBB92').replace('#9C8C70','#DAD3C1'));head=json.dumps(dict(who=WHO,look=CF['look'],tp=CF['tp'],bt=CF['bt'],toon=CF.get('toon',0),teach=CF.get('teach',0),iris=CF.get('iris',1),line=CF.get('line',0),paint=CF.get('paint',0),pe=[CF.get('ex',0),CF.get('ew',1),CF.get('eh',1)],bald=int(CF['hair']=='none'),n=N+XN,nb=NB,t=T+len(XT),bones=BN,parent=par_,joints=J.round(5).tolist(),palm=axes,ex=D['ex'],f=H['f'],steps=14,lid=int((np.abs(lid).max(1)>0).sum()),poses=pn,props=pp),separators=(',',':')).encode();head+=b' '*(-(len(head)+4)%4)
 out=len(head).to_bytes(4,'little')+head+r0.tobytes()+np.round(XR*18000).astype('<i2').tobytes()+r1.tobytes()+np.round(XV*16000).astype('<i2').tobytes()+ix.astype('u1').tobytes()+(np.zeros((XN,4),'u1')+np.array([BN.index('head'),0,0,0],'u1')).tobytes()+np.round(w4*255).astype('u1').tobytes()+(np.zeros((XN,4),'u1')+np.array([255,0,0,0],'u1')).tobytes()+np.round(tone*255).astype('u1').tobytes()+np.zeros((XN,3),'u1').tobytes()+tri.tobytes()+XT.astype('<u2').tobytes()+sunq.tobytes()+key.tobytes()+np.nonzero(np.abs(lid).max(1)>0)[0].astype('<u2').tobytes()+np.round(lid[np.abs(lid).max(1)>0]*32000).astype('<i2').tobytes()
 z=gzip.compress(out,9);open(f'{WHO}.bin','wb').write(z);print(len(z))
