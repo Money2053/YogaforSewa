@@ -31,7 +31,7 @@ All work is on the branch `development`. `main` (the live site) is untouched. A 
 Built on 30 December 2026 from the two syllabus files of the Yoga Certification Board given by the owner (YPI Level 1, file from 2020; YWI Level 2, file from 2021).
 - `src/ycb.mjs`: order of the syllabus, place of the earlier chapters, practical syllabus. `src/ycb-ypi.mjs`, `src/ycb-ywi-1.mjs` to `-3.mjs`: topics that were missing. `src/courses.mjs` joins them with the earlier chapters.
 - YPI: 30 theory topics (3 units of 10), 6 chapters on teaching. YWI: 45 theory topics (3 units of 15), 5 chapters on teaching. 664 questions.
-- Practical: every named practice has a page with the 3D figure (YPI 70, YWI 74 with those they share).
+- Practical: every named practice has a page with the 3D figure (YPI 70, YWI 73, many of them shared).
 - Marks as in the syllabus: theory 60 (20 for each unit), demonstration 80, teaching 40, application 10, field experience 10. Exam times, pass marks and the tasks for application and field experience are our own, because the syllabus does not give them.
 - New postures: `tools/figure/syll.py` and `syll_list.py`.
 - To be checked by a teacher: the forms of sūkṣma vyāyāma (books number them differently), and all new postures. The figure cannot show the tongue, the lips, the pelvic floor or the speed of kapālabhāti. Neti and vamana dhauti are given as knowledge, without instructions for doing vamana dhauti.
