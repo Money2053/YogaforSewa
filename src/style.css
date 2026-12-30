@@ -68,3 +68,5 @@ progress{appearance:none;width:100%;height:9px;border:0;border-radius:5px;overfl
 @media(min-width:1500px){body{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 label.f small{display:block;font-weight:400;font-size:15px;color:var(--soft);margin-top:4px}.told h4{margin:12px 0 2px}.told p{margin:0;max-width:70ch}
+.top nav a[data-in]{display:none}.may .top nav a[data-in]{display:inline-flex}.lnk::before{content:"LINK"}.pdf small,.shut small,.op small{display:block;font-weight:400;font-size:15px;color:var(--soft)}.shut td:first-child a{color:var(--soft)!important;text-decoration:none!important}
+.bat{border-top:1px solid var(--mid);padding:24px 0}.bat h2{margin-bottom:4px}#bl{margin-top:36px}.mem{list-style:none;padding:0;margin:0 0 16px}.mem li{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}#sl select{font:16px Mukta,sans-serif;min-height:44px;max-width:100%;border:1.5px solid var(--deep);border-radius:9px;background:var(--ivory);color:var(--ink);padding:6px 10px}

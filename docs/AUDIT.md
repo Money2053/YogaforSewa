@@ -41,6 +41,14 @@ Built on 30 December 2026 from the two syllabus files of the Yoga Certification 
 - The home page shows photographs of a man who is not a real person, made with Canva's picture generator (the owner's Canva file "YogaforSewa photos", five pages) and enlarged with Real-ESRGAN. `tools/photos.sh` makes the web pictures; run it again with the full-size files when they are at hand. An earlier picture drawn with Blender: `tools/figure/lake.py`.
 - The 75 theory chapters have theory, exam and material. Their tasks (`pr` in the chapter files) are no longer shown but are kept in the source. The 11 teaching chapters belong to the practical part and keep their practical.
 
+## Approval, batches, files and links (30 December 2026)
+- Open to everyone: home, About, sign-up. All else needs approval by the master (`reach` in `worker/people.js`, checked in `worker/index.js` for every page, question and file). The master can still open the course for everyone.
+- At sign-up a student chooses YPI, YWI or both. Approval is for these courses; the master can change it.
+- Batches: name, course, first class, students. A chapter opens for a batch when the master ticks it after the class. The final examination opens when all theory chapters are open.
+- Files and links: pictures, PDF files, web links, YouTube videos; for a chapter, for all batches or one, or for a batch as a whole.
+- Not protected: the 3D engine, the small pictures and `asanas.json`. The repository on GitHub is public, so its lesson texts can be read there until it is made private.
+- Tests `course.py` and `studio.py` need `--var OPEN:1`; `accounts.py` runs without it.
+
 ## Tests
 `test/course.py`, `test/accounts.py` and `test/studio.py`. Start each with a deleted `.wrangler` folder and `npx wrangler dev --port 8799`; `.dev.vars` needs `ADMIN_KEY=test-key-123456` and `LOCAL=1`.
 

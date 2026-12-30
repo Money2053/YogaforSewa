@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import chapters from '../src/chapters.json';
-import { people, whoIs, isOpen } from './people.js';
+import { people, whoIs, reach, hasBatch } from './people.js';
 import ASANAS from '../src/asanas.mjs';
 import { steps, detail, merge } from '../src/detail.js';
 export { PeopleStore } from './people.js';
@@ -11,9 +11,11 @@ const json = (x, status = 200, more = {}) => new Response(JSON.stringify(x), { s
 const fail = (error, status = 400) => json({ error }, status);
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
 const place = q => {
-  const chapter = clean(q.chapter, 80), part = q.part === 'practical' ? 'practical' : 'theory';
-  return chapters.some(c => c.id === chapter) ? { chapter, part } : null;
+  const chapter = clean(q.chapter, 80), part = q.part === 'practical' ? 'practical' : 'theory', batch = Math.max(0, Math.round(+q.batch) || 0);
+  return chapters.some(c => c.id === chapter) || (batch && !chapter) ? { chapter, part, batch } : null; // without a chapter it belongs to the batch as a whole
 };
+// Web addresses only: no javascript:, no data:, no names or passwords in the address.
+const webLink = s => { let u; try { u = new URL(String(s).trim()); } catch { return null; } return /^https?:$/.test(u.protocol) && u.hostname.includes('.') && !u.username && !u.password && u.href.length <= 1500 ? u.href : null; };
 // The type is read from the first bytes, never from the name of the file.
 const kind = b => {
   const t = String.fromCharCode(...b.subarray(0, 12));
@@ -38,6 +40,7 @@ export class ChapterStore extends DurableObject {
       CREATE TABLE IF NOT EXISTS chunks(id TEXT, n INTEGER, b BLOB, PRIMARY KEY(id, n));
       CREATE TABLE IF NOT EXISTS tries(who TEXT, at INTEGER);
       CREATE TABLE IF NOT EXISTS site(k TEXT PRIMARY KEY, v TEXT, at INTEGER);`);
+    if (!this.sql.exec('PRAGMA table_info(items)').toArray().some(x => x.name === 'batch')) this.sql.exec('ALTER TABLE items ADD COLUMN batch INTEGER DEFAULT 0');
   }
   /** What the master has changed: texts (t:), hidden verses (v:), practices (a:), questions (q:) and settings (set:). */
   site() { return Object.fromEntries(this.sql.exec('SELECT k, v FROM site').toArray().map(r => [r.k, r.v])); }
@@ -45,7 +48,7 @@ export class ChapterStore extends DurableObject {
   list() { return this.sql.exec('SELECT * FROM items ORDER BY at').toArray(); }
   add(x) {
     const id = crypto.randomUUID();
-    this.sql.exec('INSERT INTO items VALUES(?,?,?,?,?,?,?,?)', id, x.chapter, x.part, x.type, x.title, x.data, x.size || 0, Date.now());
+    this.sql.exec('INSERT INTO items(id, chapter, part, type, title, data, size, at, batch) VALUES(?,?,?,?,?,?,?,?,?)', id, x.chapter, x.part, x.type, x.title, x.data, x.size || 0, Date.now(), +x.batch || 0);
     return id;
   }
   drop(id) { this.ctx.storage.transactionSync(() => { this.sql.exec('DELETE FROM items WHERE id = ?', id); this.sql.exec('DELETE FROM chunks WHERE id = ?', id); }); }
@@ -101,7 +104,6 @@ async function bankOf(req, env, url) {
   const all = await (await env.ASSETS.fetch(new Request(url.origin + '/questions.json'))).json(), own = await env.STORE.get(env.STORE.idFromName('main')).site(); for (const c of all) c.q = c.q.map((q, i) => { const o = own[`q:${c.id}:${i}`]; return o === 'off' ? null : o ? JSON.parse(o) : q; }).filter(Boolean); return all;
 }
 
-const LEVEL = /^\/learn\/(ypi|ywi)-/;
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), path = url.pathname, m = req.method;
@@ -109,11 +111,13 @@ export default {
       if (!path.startsWith('/api/')) {
         // every spelling of an address counts: %6Cearn, //learn, /x/../learn
         let q = path; for (let i = 0; i < 4; i++) try { q = decodeURIComponent(q); } catch { break; } q = '/' + q.toLowerCase().split(/[\\/]+/).filter(x => x && x !== '.').join('/');
-        const bank = q.includes('questions.json'); const open = (!bank && !q.includes('learn')) || await isOpen(env); if (open) return bank ? json(await bankOf(req, env, url)) : shown(req, env);
-        const u = await whoIs(req, env), may = l => u && (u.master || (u.status === 'approved' && u[l])), level = LEVEL.exec(q)?.[1], shut = r => { const x = new Response(r.body, r); x.headers.set('cache-control', 'private, no-store'); return x; };
-        if (bank) { if (!may('ypi') && !may('ywi')) return fail('These questions are for approved students.', 403); return json((await bankOf(req, env, url)).filter(c => may(c.k))); }
-        if (level ? may(level) : may('ypi') && may('ywi')) return shut(await shown(req, env));
-        return new Response(null, { status: 302, headers: { location: '/account/#' + (u ? 'wait' : 'login'), 'cache-control': 'no-store' } });
+        const S = q.split('/').slice(1), at = S.findIndex(x => /^(learn|practice|exam|ypi|ywi)(\.html)?$|^questions\.json$/.test(x)); if (at < 0) return shown(req, env);
+        // the course is only for approved students; a chapter opens when it has been taught to the batch
+        const R = await reach(req, env), kind_ = S[at].replace('.html', ''), shut = r => { const x = new Response(r.body, r); x.headers.set('cache-control', 'private, no-store'); return x; };
+        if (kind_ === 'questions.json') return R.in ? json((await bankOf(req, env, url)).filter(c => R.all || (R[c.k] && R.chapters.includes(c.id)))) : fail('These questions are for approved students.', 403);
+        const id = S[at + 1] || '', ok = R.all || (kind_ === 'learn' ? R.chapters.includes(id) && S.length <= at + 3 : kind_ === 'ypi' || kind_ === 'ywi' ? R[kind_] : R.in);
+        if (ok) return R.all && !R.master ? shown(req, env) : shut(await shown(req, env));
+        return new Response(null, { status: 302, headers: { location: '/account/#' + (!R.user ? 'login' : !R.in ? 'wait' : kind_ === 'learn' ? 'later' : 'course'), 'cache-control': 'no-store' } });
       }
       if (m !== 'GET' && req.headers.get('origin') !== url.origin) return fail('Not allowed', 403);
       const own = await people(req, env, path, m); if (own) return own;
@@ -122,22 +126,25 @@ export default {
       if (m === 'GET' && (path === '/api/texts' || path === '/api/bank')) { if (!(await whoIs(req, env))?.master) return fail('Please log in as the master of the course.', 401); return path === '/api/bank' ? json(await (await env.ASSETS.fetch(new Request(url.origin + '/questions.json'))).json()) : json({ own: await store.site() }); }
       if (m === 'GET') {
         const file = /^\/api\/file\/([0-9a-f-]{36})$/.exec(path); if (path !== '/api/items' && !file) return fail('Not found', 404);
-        let items = await store.list(); if (!await isOpen(env)) { const u = await whoIs(req, env); items = items.filter(x => u && (u.master || (u.status === 'approved' && u[x.chapter.slice(0, 3)]))); if (file) { if (!items.some(x => x.id === file[1])) return fail('This file is for approved students.', 403); const r = await store.fetch(req), y = new Response(r.body, r); y.headers.set('cache-control', 'private, no-store'); return y; } }
-        return file ? store.fetch(req) : json({ items });
+        const R = await reach(req, env), items = (await store.list()).filter(x => R.master || ((!x.batch || R.batches.includes(x.batch)) && (x.chapter ? R.all || (R[x.chapter.slice(0, 3)] && R.chapters.includes(x.chapter)) : true)));
+        if (!file) return json({ items }); const x = items.find(x => x.id === file[1]); if (!x) return fail('This file is for approved students.', 403);
+        const r = await store.fetch(req); if (R.all && !R.master && !x.batch) return r; const y = new Response(r.body, r); y.headers.set('cache-control', 'private, no-store'); return y;
       }
       if (!(await whoIs(req, env))?.master) return fail('Please log in as the master of the course.', 401);
       if (m === 'DELETE' && path.startsWith('/api/items/')) { await store.drop(path.slice(11)); return json({ ok: true }); }
       if (m !== 'POST') return fail('Not found', 404);
       if (path === '/api/site') { const b = await req.json(), k = String(b.k ?? ''), v = checked(k, b.v === null ? null : String(b.v ?? '')); if (v instanceof Error) return fail(v.message); return await store.change(k, v) ? json({ ok: true }) : fail('There are too many changes.', 413); }
-      if (path === '/api/text') { const b = await req.json(), p = place(b), text = long(b.text, 20000); if (!p) return fail('Choose a chapter.'); if (!text) return fail('The text is empty.'); return json({ id: await store.add({ ...p, type: 'text', title: clean(b.title, 140) || 'Text', data: text }) }, 201); }
+      if (path === '/api/link') { const b = await req.json(), p = place(b), u = webLink(b.url); if (!p) return fail('Choose a chapter.'); if (p.batch && !await hasBatch(env, p.batch)) return fail('This batch no longer exists.'); if (!u) return fail('Write the whole address of the page. It begins with https://'); return json({ id: await store.add({ ...p, type: 'link', title: clean(b.title, 140) || u, data: u }) }, 201); }
+      if (path === '/api/text') { const b = await req.json(), p = place(b), text = long(b.text, 20000); if (!p || !p.chapter) return fail('Choose a chapter.'); if (!text) return fail('The text is empty.'); return json({ id: await store.add({ ...p, type: 'text', title: clean(b.title, 140) || 'Text', data: text }) }, 201); }
       if (path === '/api/file') {
-        const p = place(Object.fromEntries(url.searchParams)); if (!p) return fail('Choose a chapter.');
+        const p = place(Object.fromEntries(url.searchParams)); if (!p) return fail('Choose a chapter.'); if (p.batch && !await hasBatch(env, p.batch)) return fail('This batch no longer exists.');
         const size = +req.headers.get('content-length'); if (!size) return fail('Choose a file.'); if (size > MAX) return fail('The file is larger than 25 MB.', 413);
         const q = new URLSearchParams({ ...p, title: clean(url.searchParams.get('title'), 140) || 'Untitled' });
         return store.fetch(new Request(url.origin + '/file?' + q, { method: 'POST', body: req.body }));
       }
       if (path === '/api/video' || path === '/api/question') {
-        const b = await req.json(), p = place(b); if (!p) return fail('Choose a chapter.');
+        const b = await req.json(), p = place(b); if (!p || (path === '/api/question' && !p.chapter)) return fail('Choose a chapter.'); if (p.batch && !await hasBatch(env, p.batch)) return fail('This batch no longer exists.');
+        if (path === '/api/question') p.batch = 0;
         if (path === '/api/video') {
           const id = video(b.url); if (!id) return fail('This is not a YouTube video address.');
           return json({ id: await store.add({ ...p, type: 'video', title: clean(b.title, 140) || 'Video', data: id }) }, 201);

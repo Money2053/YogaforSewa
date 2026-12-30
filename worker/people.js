@@ -22,13 +22,16 @@ const missing = a => a.first.length < 2 ? 'Please enter your full name.' : !/^\+
 const store = env => { const ns = env.LOCAL === '1' ? env.PEOPLE : env.PEOPLE.jurisdiction('eu'); return ns.get(ns.idFromName('all')); };
 const token = req => /(?:^|;\s*)yfs=([0-9a-f]{64})(?:;|$)/.exec(req.headers.get('cookie') || '')?.[1] || '';
 export const whoIs = async (req, env) => { const t = token(req); return t ? store(env).who(t) : null; };
-export const isOpen = async env => (await store(env).setting('lock')) !== '1';
+/** What a visitor may open: everything (all), or the approved courses and the chapters opened for the batches. */
+export const reach = async (req, env) => store(env).reach(token(req));
+export const hasBatch = async (env, id) => store(env).hasBatch(id);
 
 export async function people(req, env, path, m) {
   const P = store(env), url = new URL(req.url), t = token(req), send = r => new Response(JSON.stringify(r.body), { status: r.status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...(r.cookie === undefined ? {} : { 'set-cookie': `yfs=${r.cookie}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${r.cookie ? DAYS * 86400 : 0}${url.protocol === 'https:' ? '; Secure' : ''}` }) } });
-  if (m === 'GET') { if (path === '/api/me') return send(good(await P.me(t))); if (path === '/api/my-data') return send(await P.mine(t)); if (path === '/api/students') return send(await P.students(t)); return null; }
-  const open = ['signup', 'login', 'logout', 'reset', 'progress', 'password', 'details', 'leave', 'settings'].find(x => path === '/api/' + x), one = /^\/api\/students\/(\d+)(\/code|\/mark)?$/.exec(path), un = m === 'DELETE' && /^\/api\/students\/(\d+)\/mark\/(\d+)$/.exec(path); if (un) return send(await P.unmark(t, +un[1], +un[2])); if (!open && !one) return null;
+  if (m === 'GET') { if (path === '/api/me') return send(good(await P.me(t))); if (path === '/api/my-data') return send(await P.mine(t)); if (path === '/api/students') return send(await P.students(t)); if (path === '/api/batches') return send(await P.batches(t)); return null; }
+  const open = ['signup', 'login', 'logout', 'reset', 'progress', 'password', 'details', 'leave', 'settings'].find(x => path === '/api/' + x), one = /^\/api\/students\/(\d+)(\/code|\/mark)?$/.exec(path), ba = /^\/api\/batches(?:\/(\d+))?$/.exec(path), un = m === 'DELETE' && /^\/api\/students\/(\d+)\/mark\/(\d+)$/.exec(path); if (un) return send(await P.unmark(t, +un[1], +un[2])); if (!open && !one && !ba) return null;
   const raw = m === 'DELETE' ? '{}' : await req.text(); if (raw.length > 60000) return send(bad('Too much data.', 413)); const b = JSON.parse(raw || '{}'); if (!b || typeof b !== 'object') return send(bad('The request could not be read.'));
+  if (ba) return send(m === 'DELETE' && ba[1] ? await P.endBatch(t, +ba[1]) : m !== 'POST' ? bad('Not found', 404) : await P.batch(t, +ba[1] || 0, b));
   if (one) return send(m === 'DELETE' && !one[2] ? await P.removeStudent(t, +one[1]) : m !== 'POST' ? bad('Not found', 404) : one[2] === '/mark' ? await P.mark(t, +one[1], b) : one[2] ? await P.giveCode(t, +one[1]) : await P.change(t, +one[1], b)); if (m !== 'POST') return send(bad('Not found', 404));
   const ip = req.headers.get('cf-connecting-ip') || 'local'; return send(open === 'signup' || open === 'login' || open === 'reset' ? await P[open](b, ip) : await P[open](t, b));
 }
@@ -38,31 +41,41 @@ export class PeopleStore extends DurableObject {
     super(ctx, env); this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE NOT NULL, first TEXT, last TEXT, country TEXT, pw TEXT NOT NULL, master INTEGER DEFAULT 0, status TEXT DEFAULT 'waiting', ypi INTEGER DEFAULT 1, ywi INTEGER DEFAULT 1, code TEXT, code_until INTEGER, progress TEXT DEFAULT '{}', agreed INTEGER, created INTEGER, seen INTEGER);
       CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY, uid INTEGER, until INTEGER); CREATE TABLE IF NOT EXISTS hits(k TEXT, at INTEGER); CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);
-      CREATE TABLE IF NOT EXISTS marks(id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER, title TEXT, p TEXT, note TEXT, at INTEGER);`);
-    const has = new Set(this.all('PRAGMA table_info(users)').map(x => x.name)); for (const k of ['phone', 'job', 'exp', 'why', 'sewa']) if (!has.has(k)) this.sql.exec(`ALTER TABLE users ADD COLUMN ${k} TEXT DEFAULT ''`);
+      CREATE TABLE IF NOT EXISTS marks(id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER, title TEXT, p TEXT, note TEXT, at INTEGER);
+      CREATE TABLE IF NOT EXISTS batches(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, level TEXT, start TEXT, at INTEGER); CREATE TABLE IF NOT EXISTS members(batch INTEGER, uid INTEGER, PRIMARY KEY(batch, uid)); CREATE TABLE IF NOT EXISTS taught(batch INTEGER, chapter TEXT, at INTEGER, PRIMARY KEY(batch, chapter));`);
+    const has = new Set(this.all('PRAGMA table_info(users)').map(x => x.name)); for (const k of ['phone', 'job', 'exp', 'why', 'sewa', 'want']) if (!has.has(k)) this.sql.exec(`ALTER TABLE users ADD COLUMN ${k} TEXT DEFAULT ''`);
     // when the master address changes, an account with an earlier one becomes an ordinary student and is logged out
     ctx.blockConcurrencyWhile(async () => { for (const u of this.all('SELECT id, email FROM users WHERE master = 1')) if (await sha(u.email) !== MASTER) { this.sql.exec("UPDATE users SET master = 0, status = 'approved' WHERE id = ?", u.id); this.sql.exec('DELETE FROM sessions WHERE uid = ?', u.id); } });
   }
   all(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   limited(k, max, ms) { this.sql.exec('DELETE FROM hits WHERE at < ?', Date.now() - DAY); if (this.all('SELECT count(*) n FROM hits WHERE k = ? AND at > ?', k, Date.now() - ms)[0].n >= max) return true; this.sql.exec('INSERT INTO hits VALUES(?, ?)', k, Date.now()); return false; }
   setting(k) { return this.all('SELECT v FROM settings WHERE k = ?', k)[0]?.v || ''; }
+  // closed until approval, unless the master has opened the course for everyone; OPEN is only for tests
+  get open() { const v = this.setting('lock'); return v === '0' || (!v && this.env.OPEN === '1'); }
+  hasBatch(id) { return this.all('SELECT id FROM batches WHERE id = ?', id).length > 0; }
+  batchesOf(u) { return this.all('SELECT b.id, b.name, b.level, b.start FROM batches b JOIN members m ON m.batch = b.id WHERE m.uid = ? ORDER BY b.at DESC', u.id).filter(b => u[b.level]).map(b => ({ ...b, taught: this.all('SELECT chapter c, at FROM taught WHERE batch = ? ORDER BY at DESC', b.id) })); }
+  async reach(t) {
+    const u = await this.row(t), all = !!u?.master || this.open, ok = u?.status === 'approved', B = u && ok && !u.master ? this.batchesOf(u) : [];
+    return { user: !!u, master: !!u?.master, all, in: all || ok, ypi: all || !!(ok && u.ypi), ywi: all || !!(ok && u.ywi), chapters: B.flatMap(b => b.taught.map(x => x.c)), batches: B.map(b => b.id) };
+  }
   get keyReady() { return typeof this.env.ADMIN_KEY === 'string' && this.env.ADMIN_KEY.length >= 12; }
   byMail(e) { return this.all('SELECT * FROM users WHERE email = ?', e)[0]; }
   byId(i) { return this.all('SELECT * FROM users WHERE id = ?', i)[0]; }
   async row(t) { if (!t) return null; const s = this.all('SELECT uid FROM sessions WHERE hash = ? AND until > ?', await sha(t), Date.now())[0], u = s && this.byId(s.uid); return u && (u.master || u.status !== 'blocked') ? u : null; }
-  pub(u) { return { id: u.id, email: u.email, first: u.first, last: u.last, country: u.country, phone: u.phone || '', job: u.job || '', exp: u.exp || '', why: u.why || '', sewa: u.sewa || '', master: !!u.master, status: u.master ? 'approved' : u.status, ypi: !!u.ypi, ywi: !!u.ywi, created: u.created }; }
+  pub(u) { return { id: u.id, email: u.email, first: u.first, last: u.last, country: u.country, phone: u.phone || '', job: u.job || '', exp: u.exp || '', why: u.why || '', sewa: u.sewa || '', want: u.want || '', master: !!u.master, status: u.master ? 'approved' : u.status, ypi: !!u.ypi, ywi: !!u.ywi, created: u.created }; }
   async who(t) { const u = await this.row(t); return u ? this.pub(u) : null; }
-  async me(t) { const u = await this.row(t); if (u && Date.now() - (u.seen || 0) > 3600e3) this.sql.exec('UPDATE users SET seen = ? WHERE id = ?', Date.now(), u.id); return { user: u ? this.pub(u) : null, progress: u ? JSON.parse(u.progress) : null, locked: this.setting('lock') === '1' }; }
+  async me(t) { const u = await this.row(t); if (u && Date.now() - (u.seen || 0) > 3600e3) this.sql.exec('UPDATE users SET seen = ? WHERE id = ?', Date.now(), u.id); return { user: u ? this.pub(u) : null, progress: u ? JSON.parse(u.progress) : null, locked: !this.open, may: await this.reach(t), batches: u && !u.master && u.status === 'approved' ? this.batchesOf(u) : [] }; }
   async session(u) { const t = rand(); this.sql.exec('DELETE FROM sessions WHERE until < ?', Date.now()); this.sql.exec('INSERT INTO sessions VALUES(?, ?, ?)', await sha(t), u.id, Date.now() + DAYS * DAY); this.sql.exec('UPDATE users SET seen = ? WHERE id = ?', Date.now(), u.id); return t; }
 
   async signup(b, ip) {
     if (b.website) return bad('Something went wrong. Please try again.');
     const email = mailOf(b.email), a = about(b), master = await sha(email) === MASTER;
     { const no = missing(a); if (no) return bad(no); } if (!/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(email)) return bad('Please enter a valid email address.'); const p = pwProblem(b.password, email); if (p) return bad(p);
+    const want = ['ypi', 'ywi', 'both'].includes(b.want) ? b.want : ''; if (!want && !master) return bad('Please choose the course you want to join.');
     if (b.agree !== true) return bad('Please confirm the two points below the form.'); if (this.limited('signup:' + ip, 10, 3600e3)) return bad('Too many new accounts from this connection. Try again in an hour.', 429);
     if (master) { if (!this.keyReady) return bad('The master account needs one step in Cloudflare first: add the secret ADMIN_KEY.', 503); if (!b.key) return { status: 401, body: { error: 'This address is the master of the course. Enter the master key, too.', key: true } }; if (this.limited('key', 10, QUARTER)) return bad('Too many attempts. Wait 15 minutes.', 429); if (!await same(String(b.key), this.env.ADMIN_KEY)) return { status: 401, body: { error: 'The master key is not right.', key: true } }; }
     const pw = await hashPw(b.password); if (this.byMail(email)) return bad(master ? 'There is already an account with this address. Choose a new password with the master key instead of a code.' : 'There is already an account with this address. Please log in.', 409);
-    this.sql.exec('INSERT INTO users(email, first, last, country, phone, job, exp, why, sewa, pw, master, status, agreed, created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)', email, a.first, '', a.country, a.phone, a.job, a.exp, a.why, a.sewa, pw, master ? 1 : 0, master ? 'approved' : 'waiting', Date.now(), Date.now()); const u = this.byMail(email); return good({ user: this.pub(u) }, await this.session(u));
+    this.sql.exec('INSERT INTO users(email, first, last, country, phone, job, exp, why, sewa, pw, master, status, agreed, created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)', email, a.first, '', a.country, a.phone, a.job, a.exp, a.why, a.sewa, pw, master ? 1 : 0, master ? 'approved' : 'waiting', Date.now(), Date.now()); if (!master) this.sql.exec('UPDATE users SET want = ?, ypi = ?, ywi = ? WHERE email = ?', want, +(want !== 'ywi'), +(want !== 'ypi'), email); const u = this.byMail(email); return good({ user: this.pub(u) }, await this.session(u));
   }
   async login(b, ip) {
     const email = mailOf(b.email); if (this.limited('login:' + ip, 30, QUARTER) || this.limited('login:' + email, 10, QUARTER)) return bad('Too many attempts. Wait 15 minutes.', 429);
@@ -87,16 +100,29 @@ export class PeopleStore extends DurableObject {
   /** Students correct their own details. */
   async details(t, b) { const u = await this.row(t); if (!u) return bad('Please log in.', 401); const a = about(b), no = missing(a); if (no) return bad(no); this.sql.exec("UPDATE users SET first = ?, last = '', country = ?, phone = ?, job = ?, exp = ?, why = ?, sewa = ? WHERE id = ?", a.first, a.country, a.phone, a.job, a.exp, a.why, a.sewa, u.id); return good({ user: this.pub(this.byId(u.id)) }); }
   async password(t, b) { const [u, no] = await this.sure(t, b.current); if (no) return no; const p = pwProblem(b.password, u.email); if (p) return bad(p); const pw = await hashPw(b.password); this.sql.exec('UPDATE users SET pw = ? WHERE id = ?', pw, u.id); this.sql.exec('DELETE FROM sessions WHERE uid = ?', u.id); return good({ ok: true }, await this.session(u)); }
-  drop(id) { this.sql.exec('DELETE FROM marks WHERE uid = ?', id); this.sql.exec('DELETE FROM sessions WHERE uid = ?', id); this.sql.exec('DELETE FROM users WHERE id = ?', id); }
+  drop(id) { this.sql.exec('DELETE FROM members WHERE uid = ?', id); this.sql.exec('DELETE FROM marks WHERE uid = ?', id); this.sql.exec('DELETE FROM sessions WHERE uid = ?', id); this.sql.exec('DELETE FROM users WHERE id = ?', id); }
   async leave(t, b) { const [u, no] = await this.sure(t, b.current); if (no) return no; if (u.master) return bad('The master account cannot be deleted here.'); this.drop(u.id); return good({ ok: true }, ''); }
-  async mine(t) { const u = await this.row(t); return u ? good({ ...this.pub(u), agreed: u.agreed, lastSeen: u.seen, progress: JSON.parse(u.progress), marks: this.marks(u.id) }) : bad('Please log in again.', 401); }
+  async mine(t) { const u = await this.row(t); return u ? good({ ...this.pub(u), batches: this.batchesOf(u).map(b => b.name), agreed: u.agreed, lastSeen: u.seen, progress: JSON.parse(u.progress), marks: this.marks(u.id) }) : bad('Please log in again.', 401); }
 
   async boss(t) { const u = await this.row(t); return u?.master ? null : bad('Only the master can do this.', 403); }
-  async students(t) { return await this.boss(t) || good({ locked: this.setting('lock') === '1', students: this.all('SELECT * FROM users WHERE master = 0 ORDER BY created DESC').map(u => ({ ...this.pub(u), seen: u.seen, progress: JSON.parse(u.progress), marks: this.marks(u.id) })) }); }
+  async students(t) { return await this.boss(t) || good({ locked: !this.open, students: this.all('SELECT * FROM users WHERE master = 0 ORDER BY created DESC').map(u => ({ ...this.pub(u), seen: u.seen, progress: JSON.parse(u.progress), marks: this.marks(u.id) })) }); }
   async change(t, id, b) {
     const no = await this.boss(t); if (no) return no; const u = this.byId(id); if (!u || u.master) return bad('This student no longer exists.', 404);
     const s = ['waiting', 'approved', 'blocked'].includes(b.status) ? b.status : u.status, f = k => typeof b[k] === 'boolean' ? +b[k] : u[k]; this.sql.exec('UPDATE users SET status = ?, ypi = ?, ywi = ? WHERE id = ?', s, f('ypi'), f('ywi'), id); if (s === 'blocked') this.sql.exec('DELETE FROM sessions WHERE uid = ?', id); return good();
   }
+  async batches(t) { return await this.boss(t) || good({ batches: this.all('SELECT id, name, level, start FROM batches ORDER BY at DESC').map(b => ({ ...b, members: this.all('SELECT uid FROM members WHERE batch = ?', b.id).map(x => x.uid), taught: this.all('SELECT chapter c, at FROM taught WHERE batch = ? ORDER BY at DESC', b.id) })) }); }
+  /** Makes a batch (id 0) or changes one: name, start, add or remove a student, open or close a chapter. */
+  async batch(t, id, b) {
+    const no = await this.boss(t); if (no) return no; const name = clip(b.name, 80), start = /^\d{4}-\d\d-\d\d$/.test(b.start) ? b.start : '';
+    if (!id) { if (!name) return bad('Give the batch a name.'); if (!['ypi', 'ywi'].includes(b.level)) return bad('Choose YPI or YWI.'); this.sql.exec('INSERT INTO batches(name, level, start, at) VALUES(?,?,?,?)', name, b.level, start, Date.now()); return good(); }
+    const B = this.all('SELECT * FROM batches WHERE id = ?', id)[0]; if (!B) return bad('This batch no longer exists.', 404);
+    if (b.name !== undefined) { if (!name) return bad('Give the batch a name.'); this.sql.exec('UPDATE batches SET name = ?, start = ? WHERE id = ?', name, start, id); }
+    if (b.add) { const u = this.byId(+b.add); if (!u || u.master) return bad('This student no longer exists.', 404); if (u.status !== 'approved') return bad('Approve the student first.'); if (!u[B.level]) return bad(`This student is not approved for ${B.level.toUpperCase()}.`); this.sql.exec('INSERT OR IGNORE INTO members VALUES(?, ?)', id, u.id); }
+    if (b.remove) this.sql.exec('DELETE FROM members WHERE batch = ? AND uid = ?', id, +b.remove);
+    if (b.teach) { if (!IDS.has(b.teach) || !b.teach.startsWith(B.level + '-')) return bad('This chapter does not belong to the course of the batch.'); this.sql.exec('INSERT OR IGNORE INTO taught VALUES(?, ?, ?)', id, b.teach, Date.now()); }
+    if (b.close) this.sql.exec('DELETE FROM taught WHERE batch = ? AND chapter = ?', id, String(b.close)); return good();
+  }
+  async endBatch(t, id) { const no = await this.boss(t); if (no) return no; for (const x of ['members', 'taught']) this.sql.exec(`DELETE FROM ${x} WHERE batch = ?`, id); this.sql.exec('DELETE FROM batches WHERE id = ?', id); return good(); }
   marks(uid) { return this.all('SELECT id, title, p, note, at FROM marks WHERE uid = ? ORDER BY at DESC', uid).map(x => ({ ...x, p: JSON.parse(x.p) })); }
   /** A practical assessment: the four marks of the syllabus (80, 40, 10, 10) and a note. */
   async mark(t, id, b) { const no = await this.boss(t); if (no) return no; const u = this.byId(id); if (!u || u.master) return bad('This student no longer exists.', 404); const p = Array.isArray(b.p) ? b.p.map(x => Math.round(+x)) : [], title = clip(b.title, 80); if (!title || p.length !== 4 || p.some((x, i) => !(x >= 0 && x <= [80, 40, 10, 10][i]))) return bad('Write what was assessed and give the marks: 80, 40, 10 and 10 at the most.'); if (this.marks(id).length >= 100) return bad('There are already 100 assessments for this student.'); this.sql.exec('INSERT INTO marks(uid, title, p, note, at) VALUES(?,?,?,?,?)', id, title, JSON.stringify(p), clip(b.note, 500), Date.now()); return good(); }
