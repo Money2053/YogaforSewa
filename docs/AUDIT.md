@@ -1,0 +1,41 @@
+# Audit and plan, 30 December 2026
+
+All work is on the branch `development`. `main` (the live site) is untouched. A copy of the live state is on `backup/2026-12-30`.
+
+## What was found
+- Static pages made by `node src/build.mjs` into `public/`, served by a Cloudflare Worker.
+- Data is in two SQLite Durable Objects, **not in D1**: `ChapterStore` (material, and now changes by the master) and `PeopleStore` (accounts, sessions, progress, in the EU). Nothing was moved. New tables are only added.
+- The master is recognised by the server: the SHA-256 of one address, plus the secret `ADMIN_KEY`. No address or secret is in the browser code.
+- Before the work: 30 chapters, 150 questions, 81 of 81 account tests passed.
+
+## Decisions
+- **3D engine:** the site's own WebGL2 engine was extended instead of changing to Three.js and GLB. It already had one skeleton of 52 joints with every finger, contact of hands and feet, and files of about 0.4 MB for each figure.
+- **One record for each practice** (`src/asanas.mjs`) drives movement, text, breath and voice.
+- **Changes by the master** are stored beside the built pages and put in by the server. "Put the original back" is always possible. Classical verses can be hidden, never edited.
+
+## Files
+| Part | File |
+|---|---|
+| Figures | `public/characters/*.bin`, made by `tools/figure/` |
+| Skeleton and drawing | `src/figure.js` |
+| Practices: posture, text, breath, comparison | `src/asanas.mjs` |
+| Written instructions and evidence | `src/detail.js` |
+| Studio: time, camera, comparison | `src/player.js` |
+| Voice | `src/voice.js` |
+| Courses | `src/ypi.mjs`, `src/ywi.mjs`, `src/verses.json` |
+| Student pages | `src/app.js` |
+| Master pages | `src/admin.js`, `worker/index.js`, `worker/people.js` |
+| Design | `src/style.css`, `src/build.mjs` |
+
+## Tests
+`test/accounts.py` and `test/studio.py`. Start each with a deleted `.wrangler` folder and `npx wrangler dev --port 8799`; `.dev.vars` needs `ADMIN_KEY=test-key-123456` and `LOCAL=1`.
+
+## Not finished, or not proven
+- No qualified yoga practitioner has reviewed the postures yet.
+- The current YCB syllabus was not available, so no claim is made that the course meets it.
+- All seven figures come from the same open body library (MakeHuman, CC0). The two drawn figures are changed bodies with drawn faces and new hair, not studio-made characters. Hair and clothes do not move by themselves.
+- A 3D comparison with a mistake exists for 5 postures (stand, triangle, warrior2, dog, seatfold). The other practices describe mistakes in words.
+- The master cannot add a new chapter, upload a 3D figure or make a new posture on the site. This needs a change in the code.
+- Voice was tested with a simulated voice. Real voices depend on the phone or computer.
+- Speed was tested with software drawing, not on real phones.
+- Generating the figures again needs the body data of the avatar builder, which is not in this repository.

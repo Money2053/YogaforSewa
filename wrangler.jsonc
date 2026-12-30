@@ -4,7 +4,7 @@
   "compatibility_date": "2026-12-01",
   "keep_vars": true,
   "workers_dev": true,
-  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "404-page", "html_handling": "auto-trailing-slash", "run_worker_first": ["/*", "!/img/*", "!/fonts/*", "!/figure.bin", "!/figure.js", "!/player.js", "!/app.js", "!/style.css", "!/clips.json", "!/favicon.svg"] },
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "404-page", "html_handling": "auto-trailing-slash", "run_worker_first": ["/*", "!/img/*", "!/fonts/*", "!/characters/*", "!/figure.js", "!/player.js", "!/detail.js", "!/voice.js", "!/admin.js", "!/app.js", "!/style.css", "!/asanas.json", "!/favicon.svg"] },
   // chapter files, links and questions added by the teacher
   "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "ChapterStore" }, { "name": "PEOPLE", "class_name": "PeopleStore" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ChapterStore"] }, { "tag": "v2", "new_sqlite_classes": ["PeopleStore"] }]
