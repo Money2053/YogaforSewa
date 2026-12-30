@@ -12,13 +12,13 @@ with P() as p:
     x=b.new_context(viewport={'width':w,'height':850});x.set_extra_http_headers({});g=x.new_page();g.on('pageerror',lambda e:er.append((g.url,str(e)[:200])));return x,g
   def post(x,u,d,m='post',o=B): r=getattr(x.request,m)(B+u,data=d if m!='delete' else None,headers={'origin':o});return r.status,r.json()
   A,a=ctx(1280);S,s=ctx();T,t=ctx();N,no=ctx()
-  base=dict(first='A',last='B',password='good-pass-77',agree=True)
+  base=dict(name='A B',phone='+46 70 123 45 67',job='Nurse',country='Sweden',exp='Two years',why='Calm',sewa='To help',password='good-pass-77',agree=True)
   st,j=post(N,'/api/signup',{**base,'email':M});ok('master needs key',st==401 and j.get('key'),(st,j))
   ok('wrong key',post(N,'/api/signup',{**base,'email':M.upper(),'key':'x'})[0]==401)
   ok('foreign origin',post(N,'/api/signup',{**base,'email':'q@q.se'},o='https://evil.example')[0]==403)
   def sign(g,f,l,e,pw,key=None):
     g.goto(B+'/account/');g.wait_for_selector('#aout:not([hidden])')
-    for i,v in zip(('s1','s2','s4','s5'),(f,l,e,pw)):g.fill('#'+i,v)
+    for i,v in zip(('s1','s4','s5','s8','s9','s3','sx','sy','sz'),(f+' '+l,e,pw,'+46 70 123 45 67','Nurse','Sweden','Two years of haṭha','To be calm','To help others')):g.fill('#'+i,v)
     for i in('g1','g2','g3'):g.check('#'+i)
     g.click('#su button');
     if key:g.wait_for_selector('#mkey:not([hidden])');g.fill('#s6',key);g.click('#su button')
@@ -26,7 +26,7 @@ with P() as p:
   sign(a,'Hemantha','M',M,'master-pass-99',K);ok('master',"master" in a.inner_text('#st'),a.inner_text('#st'))
   # student studies as guest first, then signs up: results follow
   s.goto(B+'/account/');s.evaluate("localStorage.setItem('yogaforsewa',JSON.stringify({done:{'ypi-what-is-yoga':100},res:[{n:'YPI mock examination',ok:40,of:50,at:Date.now()}]}))")
-  sign(s,'Asha','<b>Rao</b>','asha@example.org','student-pass-1');ok('waiting','waiting' in s.inner_text('#st'))
+  sign(s,'Asha','<b>Rao</b>','asha@example.org','student-pass-1');ok('waiting','waiting' in s.inner_text('#st'));mu=s.request.get(B+'/api/me').json()['user'];ok('details kept',(mu['phone'],mu['job'],mu['country'],mu['exp'],mu['why'],mu['sewa'])==('+46 70 123 45 67','Nurse','Sweden','Two years of haṭha','To be calm','To help others'),mu);[ok('needs '+k,post(N,'/api/signup',{**base,'email':'z@z.se',k:''})[0]==400) for k in('name','phone','job','country','exp','why','sewa')];s.click('.acc summary');ok('form filled',s.input_value('#kz')=='To help others');s.fill('#k9','Midwife');s.click('#de button');s.wait_for_timeout(400);ok('details changed',s.request.get(B+'/api/me').json()['user']['job']=='Midwife');ok('guest cannot change',post(N,'/api/details',base)[0]==401);s.click('.acc summary')
   ok('progress',s.request.get(B+'/api/my-data').json()['progress']['done']=={'ypi-what-is-yoga':100},s.request.get(B+'/api/my-data').json())
   sign(t,'Ben','Berg','ben@example.org','student-pass-2');ok('no mix',t.request.get(B+'/api/my-data').json()['progress'].get('done')=={})
   for u,m in(('/api/students','get'),('/api/students/2','delete')):
