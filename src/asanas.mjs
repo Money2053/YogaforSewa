@@ -87,6 +87,7 @@ add('bridgeblock',{dev:'',n:'Bridge with a block',t:'Supported version',g:'suppo
 export default A;
 export const GROUPS={asana:'Āsana',pranayama:'Prāṇāyāma',mudra:'Mudrā',bandha:'Bandha',dhyana:'Dhyāna',support:'With support'};
 export const CH={
+ 'darshanas-and-aims':['cin','lotus'],'bhagavad-gita-in-depth':['meditate','anjali','lotus'],'common-health-concerns':['belly','catcow','wall','bridgeblock','rest'],
  'safety-and-contraindications':['rest','fold','plough','shoulder','bridgeblock'],'practical-sun-salutation':['sun','fold','dog','cobra','raise'],'pranayama-bandha-mudra':['belly','nadi','jal','lift','cin','anjali'],'practical-observe-and-assess':['triangle','dog','warrior2','stand','seatfold'],
  'what-is-yoga':['cin','anjali','meditate'],'history-of-yoga':['sun','lotus'],'guiding-principles':['stand','raise','rest'],'body-and-mind-model':['cin','meditate','rest'],'schools-of-yoga':['anjali','lotus'],'cleansing-and-loosening':['raise','catcow','sun'],'asana-pranayama-dhyana':['stand','tree','nadi','meditate'],
  'yoga-sutra-introduction':['meditate','lotus'],'bhagavad-gita-introduction':['anjali','meditate'],'hatha-pradipika-introduction':['cobra','lotus','nadi'],'food-in-yoga':['vajra','cin'],'bahiranga-antaranga':['tree','nadi','meditate'],

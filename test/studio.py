@@ -80,7 +80,7 @@ with P() as p:
   a.click('h1');a.click('dialog button[value=old]');a.wait_for_timeout(900);ok('text put back','Become an authentic yoga teacher' in S.request.get(B+'/').text())
   a.goto(B+'/learn/ypi-what-is-yoga/');a.click('#eb');a.wait_for_selector('body.edit');a.click('.vs >> nth=0');a.wait_for_timeout(600);x=S.request.get(B+'/learn/ypi-what-is-yoga/').text();ok('verse hidden',x.count('class="vs"')==3)
   a.goto(B+'/manage/');a.wait_for_selector('#ql .qe');a.wait_for_selector('.stu')
-  a.click('#ql .qe >> nth=0 >> [data-q=hide]');a.wait_for_timeout(500);q=S.request.get(B+'/questions.json').json()[0]['q'];ok('question hidden',len(q)==4)
+  a.click('#ql .qe >> nth=0 >> [data-q=hide]');a.wait_for_timeout(500);q=S.request.get(B+'/questions.json').json()[0]['q'];ok('question hidden',len(q)==9)
   a.click('#ql .qe >> nth=1 >> [data-q=edit]');a.fill('#ql [name=i0]','A changed question?');a.click('#ql form .go');a.wait_for_timeout(500);ok('question changed',S.request.get(B+'/questions.json').json()[0]['q'][0][0]=='A changed question?')
   a.select_option('#pc','tree');a.fill('#pf [name=s3]','Raise the arms like branches.');a.fill('#pf [name=h3]','6');a.click('#pf .go');a.wait_for_timeout(600);ok('practice text',"Raise the arms like branches." in S.request.get(B+'/practice/tree/').text() and 'stay 6 breaths' in S.request.get(B+'/practice/tree/').text())
   a.select_option('#g_figure','woman');a.select_option('#g_breath','6');a.select_option('#g_theme','river');a.click('#sg .go');a.wait_for_timeout(1200)
@@ -93,7 +93,7 @@ with P() as p:
   a.screenshot(path='/tmp/man.png',full_page=True);ok('report','Active in the last 30 days' in a.inner_text('#rp'))
   # sizes
   c,g=page()
-  for u in('/','/practice/','/practice/triangle/','/ypi/','/learn/ywi-practical-observe-and-assess/','/exam/','/about/','/account/'):
+  for u in('/','/practice/','/practice/triangle/','/ypi/','/learn/ywi-practical-observe-and-assess/','/learn/ywi-common-health-concerns/#practical','/ywi/','/ypi/unit-1/','/ywi/unit-5/','/exam/','/about/','/account/'):
     for w in(320,390,768,1024,1280,1920): g.set_viewport_size({'width':w,'height':900});g.goto(B+u);g.wait_for_timeout(120);ok(f'width {u} {w}',g.evaluate('document.documentElement.scrollWidth')<=w,g.evaluate('document.documentElement.scrollWidth'))
   g.set_viewport_size({'width':390,'height':800});g.goto(B+'/');g.click('#mb');ok('menu opens',g.locator('#nav a').first.is_visible());g.screenshot(path='/tmp/menu.png');g.keyboard.press('Escape');ok('menu closes',not g.locator('#nav a').first.is_visible())
 print(n,set(er));sys.exit(1 if n[1] or er else 0)

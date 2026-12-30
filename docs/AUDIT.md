@@ -27,8 +27,11 @@ All work is on the branch `development`. `main` (the live site) is untouched. A 
 | Master pages | `src/admin.js`, `worker/index.js`, `worker/people.js` |
 | Design | `src/style.css`, `src/build.mjs` |
 
+## Course structure
+Each course has units. Each unit has its own page with theory, practical and exam (20 questions, 25 minutes, 70 percent). Each chapter shows theory, practical, exam (10 questions, 80 percent) and material separately. YPI: 4 units, 21 chapters. YWI: 5 units, 16 chapters. The longer theory and further questions are in `src/more.mjs`. The arrangement is our own until the current YCB syllabus is available.
+
 ## Tests
-`test/accounts.py` and `test/studio.py`. Start each with a deleted `.wrangler` folder and `npx wrangler dev --port 8799`; `.dev.vars` needs `ADMIN_KEY=test-key-123456` and `LOCAL=1`.
+`test/course.py`, `test/accounts.py` and `test/studio.py`. Start each with a deleted `.wrangler` folder and `npx wrangler dev --port 8799`; `.dev.vars` needs `ADMIN_KEY=test-key-123456` and `LOCAL=1`.
 
 ## Not finished, or not proven
 - Cloudflare's builds of test branches fail (also for the unchanged backup branch), so there is no preview address. The last build of `main` succeeded. The reason is only visible in the Cloudflare dashboard.
