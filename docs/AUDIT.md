@@ -38,7 +38,7 @@ Built on 30 December 2026 from the two syllabus files of the Yoga Certification 
 
 ## Home page and theory chapters (30 December 2026)
 - Home in the menu. New home page with the same texts; only the short text on "Practical" was changed, because the practical is now a separate part.
-- Pictures `home-wide`, `home-tall` and `home-lotus` are our own: made with Blender from `tools/figure/lake.py` (figure exported by `lake_figure.py`). No outside photographs, so no licence is needed.
+- The home page shows photographs of a man who is not a real person, made with Canva's picture generator (the owner's Canva file "YogaforSewa photos", five pages) and enlarged with Real-ESRGAN. `tools/photos.sh` makes the web pictures; run it again with the full-size files when they are at hand. An earlier picture drawn with Blender: `tools/figure/lake.py`.
 - The 75 theory chapters have theory, exam and material. Their tasks (`pr` in the chapter files) are no longer shown but are kept in the source. The 11 teaching chapters belong to the practical part and keep their practical.
 
 ## Tests
