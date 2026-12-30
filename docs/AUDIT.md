@@ -45,6 +45,7 @@ Built on 30 December 2026 from the two syllabus files of the Yoga Certification 
 - Open to everyone: home, About, sign-up. All else needs approval by the master (`reach` in `worker/people.js`, checked in `worker/index.js` for every page, question and file). The master can still open the course for everyone.
 - At sign-up a student chooses YPI, YWI or both. Approval is for these courses; the master can change it.
 - Batches: name, course, first class, students. A chapter opens for a batch when the master ticks it after the class. The final examination opens when all theory chapters are open.
+- Students can give a secondary email address and, with their password, make it the main one; the old one then becomes the secondary. The site sends no emails, so addresses are not verified. The master address is never free to take.
 - Files and links: pictures, PDF files, web links, YouTube videos; for a chapter, for all batches or one, or for a batch as a whole.
 - Not protected: the 3D engine, the small pictures and `asanas.json`. The repository on GitHub is public, so its lesson texts can be read there until it is made private.
 - Tests `course.py` and `studio.py` need `--var OPEN:1`; `accounts.py` runs without it.

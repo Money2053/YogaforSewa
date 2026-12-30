@@ -77,6 +77,15 @@ with P() as p:
   s.goto(B+L+'#material');s.wait_for_selector('#material .lnk');ok('link shown',s.get_attribute('#material .lnk','rel')=='noopener noreferrer' and 'yoga.ayush.gov.in' in s.inner_text('#material .lnk'))
   s.goto(B+'/account/');s.wait_for_selector('#bt .bat');ok('my batch','YPI <i>January</i>' in s.inner_text('#bt') and 'etymology' in s.inner_text('#bt') and 'For the first' in s.inner_text('#bt') and s.locator('#pr .lev').count()==1,s.inner_text('#bt'));ok('width batch',s.evaluate('document.documentElement.scrollWidth')<=390);s.screenshot(path='/tmp/mybatch.png',full_page=True)
   a.reload();a.wait_for_selector('#bl .bat');a.set_viewport_size({'width':390,'height':850});a.wait_for_timeout(300);[d.click() for d in a.locator('#bl .bat >> nth=1 >> summary').all()];ok('master on the phone',a.evaluate('document.documentElement.scrollWidth')<=390);a.locator('#batc').screenshot(path='/tmp/batp.png');a.set_viewport_size({'width':1280,'height':850})
+  # two addresses
+  em=lambda b,x=S:post(x,'/api/emails',{'current':'student-pass-1',**b})[0]
+  s.click('.acc summary');ok('no swap without a second',s.locator('#ms').is_hidden() and em({'swap':True})==400);ok('password needed',em({'mail2':'new@example.org','current':'x'})==401 and em({'mail2':'new@example.org'},N)==401)
+  ok('bad second',[em({'mail2':x}) for x in('nonsense','asha@example.org',M,M.upper())]==[400]*4)
+  s.fill('#m2','ben@example.org');s.fill('#m3','student-pass-1');s.click('#em .go');s.wait_for_timeout(500);ok('second saved',s.request.get(B+'/api/me').json()['user']['mail2']=='ben@example.org');ok("nobody takes another's address",em({'swap':True})==409)
+  s.fill('#m2','Asha.New@example.org');s.fill('#m3','student-pass-1');s.click('#em .go');s.wait_for_timeout(500);ok('master sees it','asha.new@example.org' in A.request.get(B+'/api/students').text())
+  s.fill('#m3','student-pass-1');s.click('#ms');s.wait_for_timeout(600);z=s.request.get(B+'/api/me').json();ok('changed',(z['user']['email'],z['user']['mail2'])==('asha.new@example.org','asha@example.org') and 'asha.new' in s.inner_text('#em .msg') and len(z['batches'])==1,z['user']);ok('width mails',s.evaluate('document.documentElement.scrollWidth')<=390);s.locator('#em').screenshot(path='/tmp/em.png')
+  ok('old login ends',raw(L,R)[0]==302);R=c(S);ok('new login',post(N,'/api/login',{'email':'asha@example.org','password':'student-pass-1'})[0]==401 and post(ctx()[0],'/api/login',{'email':'asha.new@example.org','password':'student-pass-1'})[0]==200)
+  ok('master address fixed',post(A,'/api/emails',{'mail2':'q@q.se','current':'master-pass-99'})[0]==400);ok('and back',em({'swap':True})==200);R=c(S);ok('second at sign-up',post(ctx()[0],'/api/signup',{**base,'email':'k@k.se','mail2':M})[0]==400)
   # closing, removing and ending
   bp({'close':'ypi-what-is-yoga'},A,'/1');ok('closed again',raw(L,R)[0]==302);bp({'teach':'ypi-what-is-yoga'},A,'/1');bp({'remove':mu['id']},A,'/1');ok('removed student is out',raw(L,R)[0]==302 and raw('/ypi/',R)[0]==200);bp({'add':mu['id']},A,'/1');ok('back in',raw(L,R)[0]==200)
   A.request.delete(B+'/api/batches/1',headers={'origin':B});ok('batch ended',raw(L,R)[0]==302 and len(A.request.get(B+'/api/batches').json()['batches'])==1);a.reload();a.wait_for_selector('.stu')
@@ -88,6 +97,7 @@ with P() as p:
   s.goto(B+'/account/');s.wait_for_selector('#ain:not([hidden])');s.screenshot(path='/tmp/me.png',full_page=True);ok('width',s.evaluate('document.documentElement.scrollWidth')<=390);s.click('#ou');s.wait_for_selector('#aout:not([hidden])');ok('local cleared',s.evaluate("localStorage.getItem('yogaforsewa')") in(None,'{"done":{},"res":[]}'));s.screenshot(path='/tmp/su.png',full_page=True)
   s.fill('#le','asha@example.org');s.fill('#lpw','student-pass-1');s.click('#li button');s.wait_for_selector('#pr progress');ok('results back','1 of 36' in s.inner_text('#pr'),s.inner_text('#pr'))
   s.click('.acc summary');s.fill('#d1','student-pass-1');s.click('#da button');s.wait_for_selector('#aout:not([hidden])');ok('gone',post(N,'/api/login',{'email':'asha@example.org','password':'student-pass-1'})[0]==401)
+  X,_=ctx();post(X,'/api/signup',{**base,'email':'lim@k.se'});ok('password limit',[post(X,'/api/emails',{'current':'x'})[0] for _ in range(9)][-1]==429 and post(X,'/api/emails',{'current':'good-pass-77','mail2':'v@v.se'})[0]==429)
   ok('limit',any(post(N,'/api/login',{'email':M,'password':'x'})[0]==429 for _ in range(12)))
   a.check('#lk0');a.wait_for_timeout(400);ok('open again',raw(L)[0]==200)
   for u in('/','/about/','/exam/','/ypi/',L,'/manage/','/account/'):
